@@ -18,7 +18,9 @@ redis.call('PEXPIRE', KEYS[1], window)
 return {1, limit - count - 1, now + window}
 `;
 
-const LOCAL_FALLBACK_COOLDOWN_MS = 30_000;
+const REDIS_FALLBACK_COOLDOWN_MS = 30_000;
+const MAX_LOCAL_LIMIT_KEYS = 10_000;
+const MAX_LOCAL_WINDOW_MS = 86_400_000;
 const localWindows = new Map<string, number[]>();
 let localRedisFallbackUntil = 0;
 
@@ -99,6 +101,19 @@ async function incrementLimit(key: string, limit: number, windowMs: number) {
 
 function incrementLocalLimit(key: string, limit: number, windowMs: number) {
   const now = Date.now();
+  if (!localWindows.has(key) && localWindows.size >= MAX_LOCAL_LIMIT_KEYS) {
+    for (const [storedKey, times] of localWindows) {
+      if (
+        !times.length || times[times.length - 1] <= now - MAX_LOCAL_WINDOW_MS
+      ) {
+        localWindows.delete(storedKey);
+      }
+    }
+    if (localWindows.size >= MAX_LOCAL_LIMIT_KEYS) {
+      const oldestKey = localWindows.keys().next().value;
+      if (oldestKey) localWindows.delete(oldestKey);
+    }
+  }
   const recent = (localWindows.get(key) ?? []).filter((time) =>
     time > now - windowMs
   );
@@ -164,8 +179,7 @@ export async function enforceRateLimits(
   ipAddress: string,
   category: "chat" | "media" | "profile",
 ) {
-  const localDevMode = env("LOCAL_DEV_MODE") === "true";
-  if (localDevMode && Date.now() < localRedisFallbackUntil) {
+  if (Date.now() < localRedisFallbackUntil) {
     enforceLocalLimits(identity, ipAddress, category);
     return;
   }
@@ -204,17 +218,18 @@ export async function enforceRateLimits(
       );
     }
   } catch (error) {
-    // A process-local fallback is acceptable only for an explicitly local API.
-    // Deployed functions stay fail-closed so Redis failures cannot bypass the
-    // shared global limits on paid model and media work.
-    if (!localDevMode || !(error instanceof AppError) || error.status !== 503) {
+    // Preserve real rate-limit rejections. Only dependency failures switch to
+    // bounded, process-local counters so an Upstash outage does not take the
+    // application offline. These counters are intentionally a degraded backup:
+    // they cannot enforce a single global total across Edge instances.
+    if (!(error instanceof AppError) || error.status !== 503) {
       throw error;
     }
-    localRedisFallbackUntil = Date.now() + LOCAL_FALLBACK_COOLDOWN_MS;
+    localRedisFallbackUntil = Date.now() + REDIS_FALLBACK_COOLDOWN_MS;
     console.warn(JSON.stringify({
-      event: "local_rate_limiter_fallback",
+      event: "rate_limiter_fallback",
       category,
-      cooldownMs: LOCAL_FALLBACK_COOLDOWN_MS,
+      cooldownMs: REDIS_FALLBACK_COOLDOWN_MS,
     }));
     enforceLocalLimits(identity, ipAddress, category);
   }

@@ -42,7 +42,7 @@ export async function getOrCreateUser(
   return created;
 }
 
-export async function getOrCreateAccountUser(authUserId: string) {
+export function getOrCreateAccountUser(authUserId: string) {
   return getOrCreateAccountProfile(getSupabase(), authUserId);
 }
 

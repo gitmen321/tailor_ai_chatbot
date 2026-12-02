@@ -67,7 +67,7 @@ Required secrets:
 | `API_IP_RATE_LIMIT_PER_MINUTE` | Default `60` per source IP |
 | `API_ALLOWED_ORIGINS` | Comma-separated exact PWA origins, e.g. `https://your-site.netlify.app` |
 
-`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected automatically. Do not put the service role key in the web app. Deployed paid API routes return `503` until the Upstash REST URL and token are set. Local development can use the explicitly enabled local fallback described below.
+`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected automatically. Do not put the service role key in the web app. Configure Upstash for durable limits. If Upstash is missing or temporarily unavailable, the API continues with bounded per-instance in-memory limits and emits a `rate_limiter_fallback` warning.
 
 Gateway JWT verification remains off so `/health` can stay public; protected routes validate Supabase Auth tokens in the Edge API. The shared `WHATSAPP_API_AUTH_TOKEN` is accepted only for the legacy WhatsApp chat path, not PWA profile/history/media routes.
 
@@ -157,7 +157,6 @@ The 3D model uses Meshopt WebAssembly decoding. The included Vercel and Netlify 
 
 ```powershell
 # API (Deno)
-$env:LOCAL_DEV_MODE = "true"
 $env:PORT = "8787"
 deno run --allow-net --allow-env --env-file=server/.env supabase/functions/api/index.ts
 
@@ -169,7 +168,7 @@ npm run dev
 Vite proxies `/api` to `http://127.0.0.1:8787`.
 When testing from another device, use the PC's current LAN address for Vite and add that exact origin (for example, `http://192.168.1.20:5173`) to `API_ALLOWED_ORIGINS` in `server/.env`. Restart the API after changing this value.
 
-`LOCAL_DEV_MODE=true` allows only this local API process to fall back to bounded in-memory rate limits if Upstash is unavailable. Redis remains the production shared limiter. Never set `LOCAL_DEV_MODE` as a Supabase Edge Function secret; deployed API instances remain fail-closed when Redis is unavailable.
+Upstash remains the primary shared limiter. During an Upstash outage, each Edge instance uses bounded in-memory counters for 30 seconds before attempting Redis again. This keeps the app available, but global and daily limits are weaker during the outage because counters are not shared across instances. Monitor `rate_limiter_error` and `rate_limiter_fallback` logs and restore Redis promptly.
 
 For local profile, history, and chat routes, `server/.env` must contain the Supabase project URL and a privileged server key. Set `SUPABASE_SECRET_KEY` to the project's `sb_secret_…` key, or set `SUPABASE_SERVICE_ROLE_KEY` to the legacy key whose JWT role is `service_role`. A publishable/anon key belongs only in `web/.env`; it cannot create account rows under the current RLS policies. Keep either server key out of Git, `web/.env`, and all `VITE_*` variables. Restart the API after changing `server/.env`.
 
@@ -183,10 +182,10 @@ WhatsApp (`whatsapp/`) remains a separate persistent Baileys process with no PWA
 
 | Problem | Fix |
 |---------|-----|
-| `Unauthorized` | Check the Supabase Auth session and allowed email redirect URLs. |
+| `Unauthorized` | Confirm the PWA `VITE_SUPABASE_URL`/publishable key and the API rewrite use the same Supabase project, then check the Auth session and redirect allowlist. If the message appears inside Turnstile, add the exact production hostname to that Turnstile widget. |
 | `server_supabase_key_invalid` | The local API has a publishable/anon key configured as its server key. Set `SUPABASE_SECRET_KEY` (`sb_secret_…`) or the legacy `service_role` key in `server/.env`, then restart the API. |
 | `server_supabase_key_missing` | Set `SUPABASE_URL` and a server-only Supabase secret/service-role key in `server/.env`, then restart the API. |
-| `503` with `rate_limiter_unavailable` | In production, set the Upstash REST URL/token on the Edge Function and redeploy it. For local development only, restart the local API with `LOCAL_DEV_MODE=true`. |
+| `rate_limiter_fallback` log | Upstash is missing or unreachable. The API is running on per-instance backup counters; restore the Redis URL/token or service promptly. |
 | `429` | A configured per-user, per-IP, or global rolling-window limit was reached. |
 | CAPTCHA or password-auth failure | Check the Auth provider, Confirm email demo setting, rate limits, CAPTCHA provider/secret, and matching PWA Turnstile site key. |
 | Google sign-in failure | Check the Google client ID/secret in Supabase Auth, the Supabase callback URI in Google Cloud, the PWA origin, and the tester allowlist while the Google app is in Testing mode. |

@@ -23,7 +23,19 @@ async function authHeaders() {
 
 async function throwApiError(response, fallback) {
   const payload = await response.json().catch(() => null);
-  throw new Error(payload?.error?.message || payload?.error || fallback);
+  const code = payload?.error?.code;
+  const friendlyMessages = {
+    unauthorized: "Your session has expired. Please sign in again.",
+    forbidden: "Your account does not have access to this action.",
+    origin_not_allowed: "This website is not authorized to use the API.",
+    rate_limit_exceeded: "Too many requests. Please wait a moment and try again.",
+    rate_limiter_unavailable: "The service is temporarily busy. Please try again shortly.",
+    internal_error: "Something went wrong while processing your request. Please try again.",
+  };
+  throw new Error(
+    friendlyMessages[code] || payload?.error?.message ||
+      (typeof payload?.error === "string" ? payload.error : fallback),
+  );
 }
 
 async function fetchWithTimeout(url, options, timeoutMs) {

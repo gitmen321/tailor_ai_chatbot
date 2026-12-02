@@ -64,7 +64,6 @@ npm run ingest
 
 # API — Supabase Edge Function locally (Deno)
 cd ..
-$env:LOCAL_DEV_MODE = "true"
 $env:PORT = "8787"
 deno run --allow-net --allow-env --env-file=server/.env supabase/functions/api/index.ts
 

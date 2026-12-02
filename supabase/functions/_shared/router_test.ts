@@ -208,7 +208,7 @@ Deno.test("chat rate limit stops the model request", async () => {
   assertEquals(modelCalled, false);
 });
 
-Deno.test("rate limiter outage fails closed before paid chat work", async () => {
+Deno.test("router stops paid chat work when the limiter reports a fatal failure", async () => {
   let modelCalled = false;
   const handler = makeHandler({
     enforceRateLimits: async () => {
@@ -228,33 +228,17 @@ Deno.test("rate limiter outage fails closed before paid chat work", async () => 
   assertEquals(modelCalled, false);
 });
 
-Deno.test("Redis outage fails closed in production and uses bounded limits only in local dev", async () => {
+Deno.test("Redis outage uses bounded fallback limits in production", async () => {
   const previous = {
-    local: Deno.env.get("LOCAL_DEV_MODE"),
     url: Deno.env.get("UPSTASH_REDIS_REST_URL"),
     token: Deno.env.get("UPSTASH_REDIS_REST_TOKEN"),
     chatLimit: Deno.env.get("CHAT_RATE_LIMIT_PER_MINUTE"),
   };
-  Deno.env.delete("LOCAL_DEV_MODE");
   Deno.env.delete("UPSTASH_REDIS_REST_URL");
   Deno.env.delete("UPSTASH_REDIS_REST_TOKEN");
   try {
-    let productionError: unknown;
-    try {
-      await enforceRateLimits(
-        `production-limiter-test:${crypto.randomUUID()}`,
-        "127.0.0.1",
-        "chat",
-      );
-    } catch (error) {
-      productionError = error;
-    }
-    assertEquals(productionError instanceof AppError, true);
-    assertEquals((productionError as AppError).status, 503);
-
-    Deno.env.set("LOCAL_DEV_MODE", "true");
     Deno.env.set("CHAT_RATE_LIMIT_PER_MINUTE", "2");
-    const identity = `local-fallback-test:${crypto.randomUUID()}`;
+    const identity = `production-fallback-test:${crypto.randomUUID()}`;
     await enforceRateLimits(identity, "127.0.0.1", "chat");
     await enforceRateLimits(identity, "127.0.0.1", "chat");
     let caught: unknown;
@@ -266,9 +250,6 @@ Deno.test("Redis outage fails closed in production and uses bounded limits only 
     assertEquals(caught instanceof AppError, true);
     assertEquals((caught as AppError).status, 429);
   } finally {
-    previous.local === undefined
-      ? Deno.env.delete("LOCAL_DEV_MODE")
-      : Deno.env.set("LOCAL_DEV_MODE", previous.local);
     previous.url === undefined
       ? Deno.env.delete("UPSTASH_REDIS_REST_URL")
       : Deno.env.set("UPSTASH_REDIS_REST_URL", previous.url);

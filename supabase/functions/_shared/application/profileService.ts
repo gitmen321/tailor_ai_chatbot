@@ -1,8 +1,8 @@
 import { getSupabase } from "../infrastructure/supabaseClient.ts";
 import {
+  type AccountProfileInput,
   getOrCreateAccountProfile,
   updateAccountProfile,
-  type AccountProfileInput,
 } from "../repositories/profileRepository.ts";
 
 export const getProfileUseCase = (userId: string) =>

@@ -9,6 +9,7 @@ import { withAuthDeadline } from "../services/auth/timedFetch.js";
 const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 
 function readableAuthError(error, mode) {
+  const code = typeof error?.code === "string" ? error.code : "";
   const message = error instanceof Error ? error.message.toLowerCase() : "";
   if (message.includes("not configured for this build")) {
     return "Sign-in is not configured for this site yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to the hosting environment, then redeploy.";
@@ -16,8 +17,20 @@ function readableAuthError(error, mode) {
   if (message.includes("complete the security check")) {
     return "Complete the security check above before continuing.";
   }
-  if (message.includes("invalid login credentials")) {
+  if (message.includes("security check could not load")) {
+    return "The security check could not load for this site. Refresh the page and try again.";
+  }
+  if (code === "invalid_credentials" || message.includes("invalid login credentials")) {
     return "Email or password is incorrect.";
+  }
+  if (code === "email_not_confirmed") {
+    return "Confirm your email address before signing in.";
+  }
+  if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit") {
+    return "Too many sign-in attempts. Wait a moment, then try again.";
+  }
+  if (code === "captcha_failed") {
+    return "The security check could not be verified. Refresh it and try again.";
   }
   if (
     message.includes("already registered") ||
@@ -54,6 +67,7 @@ export default function AuthScreen() {
   const [password, setPassword] = useState("");
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaKey, setCaptchaKey] = useState(0);
+  const [captchaFailed, setCaptchaFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [slow, setSlow] = useState(false);
   const [message, setMessage] = useState("");
@@ -64,6 +78,7 @@ export default function AuthScreen() {
   function changeMode(nextMode) {
     setMode(nextMode);
     setCaptchaToken("");
+    setCaptchaFailed(false);
     setCaptchaKey((key) => key + 1);
     setMessage("");
     setError("");
@@ -81,7 +96,9 @@ export default function AuthScreen() {
         throw new Error("Supabase Auth is not configured for this build.");
       }
       if (turnstileSiteKey && !captchaToken) {
-        throw new Error("Complete the security check first.");
+        throw new Error(captchaFailed
+          ? "The security check could not load for this site."
+          : "Complete the security check first.");
       }
 
       const credentials = {
@@ -115,6 +132,7 @@ export default function AuthScreen() {
       setBusy(false);
       setSlow(false);
       setCaptchaToken("");
+      setCaptchaFailed(false);
       setCaptchaKey((key) => key + 1);
     }
   }
@@ -198,9 +216,18 @@ export default function AuthScreen() {
             <Turnstile
               key={captchaKey}
               siteKey={turnstileSiteKey}
-              onSuccess={setCaptchaToken}
+              onSuccess={(token) => {
+                setCaptchaToken(token);
+                setCaptchaFailed(false);
+              }}
               onExpire={() => setCaptchaToken("")}
-              onError={() => setCaptchaToken("")}
+              onError={() => {
+                setCaptchaToken("");
+                setCaptchaFailed(true);
+                setError(
+                  "The security check could not load. Refresh the page and try again. If it continues, the site owner must allow this production hostname in Turnstile.",
+                );
+              }}
             />
           ) : null}
           {error ? <p className="auth-error" role="alert">{error}</p> : null}

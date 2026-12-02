@@ -113,6 +113,26 @@ async function embedQuery768(query) {
   return embedText768(query);
 }
 
+export async function saveLearnedAnswerBestEffort(
+  input,
+  save = saveLearnedAnswer
+) {
+  try {
+    await save(input);
+    return true;
+  } catch (error) {
+    // The reply has already been generated. Learning it is optional and must
+    // never replace a useful answer with a 500 response.
+    console.warn(
+      JSON.stringify({
+        event: "learned_answer_save_failed",
+        errorType: error instanceof Error ? error.name : "unknown",
+      })
+    );
+    return false;
+  }
+}
+
 export async function runAgent({
   text,
   recentHistory,
@@ -177,7 +197,7 @@ export async function runAgent({
   });
 
   if (usedWebSearch) {
-    await saveLearnedAnswer({ question: text, answer: reply });
+    await saveLearnedAnswerBestEffort({ question: text, answer: reply });
   }
 
   const videos = webResults.youtube?.length ? webResults.youtube : [];
