@@ -338,6 +338,7 @@ export async function runAgent({
     systemPrompt,
     userParts,
     maxOutputTokens: 8192,
+    requestId,
   });
   const reply = userProfile?.name &&
       !generatedReply.toLocaleLowerCase().includes(name.toLocaleLowerCase())

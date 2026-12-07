@@ -347,7 +347,7 @@ export default function ChatScreen() {
       speakReply(reply);
     } catch (err) {
       if (err?.name === "AbortError") return;
-      setServerOk(false);
+      setServerOk(Number.isInteger(err?.httpStatus));
       const msg = String(err?.message || "");
       setError(
         err?.name === "AbortError" || msg.includes("aborted")

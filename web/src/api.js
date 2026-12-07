@@ -36,10 +36,13 @@ async function throwApiError(response, fallback) {
     embedding_rate_limited: "AI സേവനത്തിന്റെ പരിധി താൽക്കാലികമായി കഴിഞ്ഞു. കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കൂ.",
     internal_error: "Something went wrong while processing your request. Please try again.",
   };
-  throw new Error(
+  const error = new Error(
     friendlyMessages[code] || payload?.error?.message ||
       (typeof payload?.error === "string" ? payload.error : fallback),
   );
+  error.httpStatus = response.status;
+  error.code = code;
+  throw error;
 }
 
 async function fetchWithTimeout(url, options, timeoutMs) {
