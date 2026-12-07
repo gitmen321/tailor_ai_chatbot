@@ -34,7 +34,7 @@ type Profile = {
   preferred_language?: string | null;
 };
 type Dependencies = {
-  authenticate: (req: Request) => Promise<RequestIdentity>;
+  authenticate: (req: Request, requestId?: string) => Promise<RequestIdentity>;
   enforceRateLimits: (
     identity: string,
     ip: string,
@@ -196,7 +196,7 @@ export function createHandler(overrides: Partial<Dependencies> = {}) {
           runtime: "supabase-edge",
         });
       } else {
-        const identity = await deps.authenticate(req);
+        const identity = await deps.authenticate(req, requestId);
         identityKind = identity.kind;
         const ip = clientIp(req);
 

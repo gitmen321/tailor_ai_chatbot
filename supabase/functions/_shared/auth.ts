@@ -1,6 +1,7 @@
 import { AppError } from "./errors.ts";
 import { getSupabase } from "./infrastructure/supabaseClient.ts";
 import { env } from "./env.ts";
+import { logRequest } from "./logger.ts";
 
 export type RequestIdentity =
   | { kind: "account"; userId: string }
@@ -17,6 +18,7 @@ function safeEqual(left: string, right: string): boolean {
 
 export async function authenticateRequest(
   req: Request,
+  requestId?: string,
 ): Promise<RequestIdentity> {
   const header = req.headers.get("Authorization") ?? "";
   const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
@@ -28,8 +30,28 @@ export async function authenticateRequest(
     return { kind: "whatsapp", phone: "" };
   }
 
-  const { data, error } = await getSupabase().auth.getUser(token);
+  let data;
+  let error;
+  try {
+    ({ data, error } = await getSupabase().auth.getUser(token));
+  } catch (cause) {
+    logRequest({
+      requestId,
+      event: "auth_token_validation_failed",
+      errorType: cause instanceof Error ? cause.name : "unknown",
+      failure: "exception",
+    });
+    throw new AppError(401, "unauthorized", "Sign in to continue.");
+  }
   if (error || !data.user) {
+    logRequest({
+      requestId,
+      event: "auth_token_validation_failed",
+      errorType: error?.name ?? "unknown",
+      authStatus: error?.status ?? null,
+      authCode: error?.code ?? null,
+      failure: error ? "auth_error" : "user_missing",
+    });
     throw new AppError(401, "unauthorized", "Sign in to continue.");
   }
   return { kind: "account", userId: data.user.id };
