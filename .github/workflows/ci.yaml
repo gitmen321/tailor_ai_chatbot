@@ -35,5 +35,5 @@ jobs:
         with:
           deno-version: v2.x
       - run: deno lint supabase/functions
-      - run: deno check supabase/functions/api/index.ts supabase/functions/_shared/*_test.ts
+      - run: deno check --config supabase/functions/api/deno.json supabase/functions/api/index.ts
       - run: deno test --allow-env --allow-net --allow-read supabase/functions/_shared
