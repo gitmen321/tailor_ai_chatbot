@@ -63,7 +63,7 @@ export default defineConfig({
       workbox: {
         // The model is on the splash, so every launch needs it — precaching it
         // makes repeat launches instant and keeps the splash working offline.
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2,webmanifest,glb}"],
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff2,webmanifest,glb}"],
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api/],
       },

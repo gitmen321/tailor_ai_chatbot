@@ -1002,6 +1002,7 @@ h3 {
   background: var(--wallpaper-warm-plain);
 }
 
+.wallpaper-image,
 .wallpaper-custom {
   background-size: cover;
   background-position: center;
@@ -2021,6 +2022,11 @@ h3 {
 .wallpaper-swatch-custom {
   background-size: cover;
   background-position: center;
+}
+
+.wallpaper-swatch:where(.wallpaper-tailor-companion, .wallpaper-warm-studio, .wallpaper-teal-studio) {
+  background-size: cover;
+  background-position: center 72%;
 }
 
 .wallpaper-upload-row {

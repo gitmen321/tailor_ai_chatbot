@@ -5,6 +5,24 @@ const CUSTOM_STORAGE_KEY = "tailor_chat_wallpaper_custom";
 
 export const WALLPAPERS = [
   {
+    id: "tailor-companion",
+    label: "Tailor companion",
+    labelMl: "ടെയ്ലർ കൂട്ടുകാരൻ",
+    image: "/wallpapers/tailor-companion.webp",
+  },
+  {
+    id: "warm-studio",
+    label: "Warm studio",
+    labelMl: "ഊഷ്മള സ്റ്റുഡിയോ",
+    image: "/wallpapers/warm-studio.webp",
+  },
+  {
+    id: "teal-studio",
+    label: "Teal studio",
+    labelMl: "ടീൽ സ്റ്റുഡിയോ",
+    image: "/wallpapers/teal-studio.webp",
+  },
+  {
     id: "linen",
     label: "Linen",
     labelMl: "ലിനൻ",
@@ -79,7 +97,7 @@ async function fileToWallpaperDataUrl(file) {
 function readSavedWallpaperId(customSaved) {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved === "custom" && customSaved) return "custom";
-  return WALLPAPERS.some((w) => w.id === saved) ? saved : "linen";
+  return WALLPAPERS.some((w) => w.id === saved) ? saved : "tailor-companion";
 }
 
 export function WallpaperProvider({ children }) {
@@ -92,14 +110,19 @@ export function WallpaperProvider({ children }) {
 
   const value = useMemo(() => {
     const isCustom = wallpaperId === "custom" && customWallpaper;
+    const selectedWallpaper = WALLPAPERS.find((w) => w.id === wallpaperId) ?? WALLPAPERS[0];
 
     const wallpaperStyle = isCustom
       ? { backgroundImage: `url(${customWallpaper})` }
-      : undefined;
+      : selectedWallpaper.image
+        ? { backgroundImage: `url(${selectedWallpaper.image})` }
+        : undefined;
 
     const wallpaperClass = isCustom
       ? "wallpaper-custom"
-      : `wallpaper-${wallpaperId}`;
+      : selectedWallpaper.image
+        ? "wallpaper-image"
+        : `wallpaper-${wallpaperId}`;
 
     return {
       wallpaperId,
@@ -107,7 +130,7 @@ export function WallpaperProvider({ children }) {
       wallpaper:
         isCustom
           ? { id: "custom", label: "Custom", labelMl: "സ്വന്തം" }
-          : WALLPAPERS.find((w) => w.id === wallpaperId) ?? WALLPAPERS[0],
+          : selectedWallpaper,
       wallpaperStyle,
       wallpaperClass,
       setWallpaperId: (id) => {
@@ -131,7 +154,7 @@ export function WallpaperProvider({ children }) {
       clearCustomWallpaper: () => {
         setCustomWallpaper(null);
         localStorage.removeItem(CUSTOM_STORAGE_KEY);
-        const fallback = "linen";
+        const fallback = "tailor-companion";
         setWallpaperIdState(fallback);
         localStorage.setItem(STORAGE_KEY, fallback);
       },

@@ -116,6 +116,7 @@ export default function SettingsScreen() {
                   className={`wallpaper-swatch wallpaper-${w.id} ${
                     wallpaperId === w.id ? "is-active" : ""
                   }`}
+                  style={w.image ? { backgroundImage: `url(${w.image})` } : undefined}
                   onClick={() => setWallpaperId(w.id)}
                   aria-label={w.label}
                 >
