@@ -1,5 +1,5 @@
 import { env } from "./env.ts";
-import { searchMachineDocs } from "./db.ts";
+import { listKnownManualModels, searchMachineDocs } from "./db.ts";
 import { generateGeminiContent } from "./gemini.ts";
 import { embedText768 } from "./embedText768.ts";
 import { searchWeb } from "./searchWeb.ts";
@@ -7,6 +7,7 @@ import { searchYoutube } from "./searchYoutube.ts";
 import { saveLearnedAnswer } from "./saveLearnedAnswer.ts";
 import { userWantsVideos } from "./videoIntent.ts";
 import { logRequest } from "./logger.ts";
+import { suggestManualModel } from "./machineMatch.ts";
 
 type HistoryItem = { role: string; content: string };
 type Doc = { content?: string; similarity?: number };
@@ -16,6 +17,21 @@ type UserProfile = {
   machine_brand: string | null;
   machine_model: string | null;
   preferred_language?: string | null;
+};
+
+function isMachineQuestion(text: string): boolean {
+  return /machine|മെഷീൻ|needle|സൂചി|thread|നൂൽ|bobbin|motor|മോട്ടോർ|belt|ബെൽറ്റ്|pedal|oil|repair|broken|breaking|stitching machine/i
+    .test(text);
+}
+
+const agentDependencies = {
+  listKnownManualModels,
+  embedText768,
+  searchMachineDocs,
+  searchWeb,
+  searchYoutube,
+  generateGeminiContent,
+  saveLearnedAnswer,
 };
 
 export async function saveLearnedAnswerBestEffort(
@@ -136,7 +152,7 @@ function buildPrompt({
       ? `- YouTube video links WILL appear as clickable cards below your message. You may briefly mention them (e.g. "താഴെ വീഡിയോ ലിങ്ക് ഉണ്ട്") but do NOT paste raw URLs.`
       : `- No YouTube links are attached to this reply. Do NOT say a video button or link appears below.`,
     `- Do NOT tell the user to search YouTube themselves when video links are already found.`,
-    `- Give a short helpful Malayalam answer.`,
+    `- Give a short helpful Malayalam answer. Address the user by their name naturally in every answer when it is set.`,
     `- Keep answers practical and step-by-step.`,
     `- Ask one clarifying question only if required to avoid unsafe/incorrect guidance.`,
   ].join("\n");
@@ -167,6 +183,8 @@ export async function runAgent({
   userProfile,
   requestId,
   ownerAuthUserId,
+  confirmedManualModel,
+  dependencies,
 }: {
   text: string;
   recentHistory: HistoryItem[];
@@ -175,21 +193,78 @@ export async function runAgent({
   userProfile?: UserProfile;
   requestId?: string;
   ownerAuthUserId?: string;
+  confirmedManualModel?: string;
+  dependencies?: Partial<typeof agentDependencies>;
 }) {
+  const services = { ...agentDependencies, ...dependencies };
+  let stageStartedAt = Date.now();
+  const logStage = (stage: string) => {
+    logRequest({
+      requestId,
+      event: "agent_stage_completed",
+      stage,
+      durationMs: Date.now() - stageStartedAt,
+    });
+    stageStartedAt = Date.now();
+  };
+  const name = userProfile?.name?.trim() || "സുഹൃത്തേ";
+  if (
+    /^(hi|hello|hey|ഹായ്|ഹലോ|നമസ്കാരം)[\s!?.]*$/iu.test(text.trim()) && !imageBase64
+  ) {
+    return {
+      reply: `നമസ്കാരം ${name}! നിങ്ങളുടെ തയ്യൽ ജോലിയിലോ മെഷീനിലോ എന്ത് സഹായമാണ് വേണ്ടത്?`,
+      videos: [],
+    };
+  }
   const machineModel = userProfile?.machine_model ?? env("MACHINE_MODEL") ??
     "usha-quick-stitch";
+  let knownModels: string[] = [];
+  if (ownerAuthUserId) {
+    try {
+      knownModels = await services.listKnownManualModels();
+    } catch (error) {
+      logRequest({
+        requestId,
+        event: "manual_catalog_failed",
+        errorType: error instanceof Error ? error.name : "unknown",
+      });
+    }
+  }
+  logStage("manual_catalog");
+  const suggestedModel = userProfile && ownerAuthUserId
+    ? suggestManualModel(
+      userProfile.machine_brand ?? "",
+      machineModel,
+      knownModels,
+    )
+    : null;
+  const approvedModel =
+    confirmedManualModel && confirmedManualModel === suggestedModel
+      ? confirmedManualModel
+      : null;
   const machine = {
     machine_brand: userProfile?.machine_brand,
-    machine_model: machineModel,
+    machine_model: approvedModel ?? machineModel,
   };
-
-  const queryEmbedding = await embedText768(text);
-  const manualDocs = await searchMachineDocs(
+  if (
+    suggestedModel && !approvedModel && !imageBase64 && isMachineQuestion(text)
+  ) {
+    return {
+      reply:
+        `${name}, നിങ്ങളുടെ പ്രൊഫൈലിലെ മെഷീൻ “${userProfile?.machine_brand} ${machineModel}” എന്നാണ്. ലഭ്യമായ മാനുവലിൽ “${suggestedModel}” എന്ന സമാന മോഡൽ കണ്ടു. ഇത് നിങ്ങളുടെ മെഷീൻ തന്നെയാണോ? സ്ഥിരീകരിച്ചാൽ മാത്രമേ ആ മാനുവൽ ഉപയോഗിക്കൂ. ആവശ്യമെങ്കിൽ Profile-ൽ മെഷീൻ വിവരങ്ങൾ തിരുത്താം.`,
+      videos: [],
+      machineSuggestion: suggestedModel,
+    };
+  }
+  const queryEmbedding = await services.embedText768(text);
+  logStage("embedding");
+  const manualDocs = await services.searchMachineDocs(
     queryEmbedding,
-    machineModel,
+    approvedModel ?? machineModel,
     4,
     ownerAuthUserId,
   );
+  logStage("manual_search");
 
   const wantsVideos = userWantsVideos(text);
   const manualWeak = !manualDocs?.length ||
@@ -207,8 +282,10 @@ export async function runAgent({
   if (shouldSearchWeb || shouldSearchYoutube) {
     usedWebSearch = true;
     const [web, youtube] = await Promise.allSettled([
-      shouldSearchWeb ? searchWeb(text, machine) : Promise.resolve([]),
-      shouldSearchYoutube ? searchYoutube(text, machine) : Promise.resolve([]),
+      shouldSearchWeb ? services.searchWeb(text, machine) : Promise.resolve([]),
+      shouldSearchYoutube
+        ? services.searchYoutube(text, machine)
+        : Promise.resolve([]),
     ]);
 
     webResults = {
@@ -234,11 +311,12 @@ export async function runAgent({
       });
     }
   }
+  logStage("optional_search");
 
   const { systemPrompt, userPrompt } = buildPrompt({
     text,
     recentHistory,
-    manualDocs,
+    manualDocs: manualWeak ? [] : manualDocs,
     webResults,
     userProfile,
   });
@@ -256,18 +334,33 @@ export async function runAgent({
     });
   }
 
-  const reply = await generateGeminiContent({
+  const generatedReply = await services.generateGeminiContent({
     systemPrompt,
     userParts,
     maxOutputTokens: 8192,
   });
+  const reply = userProfile?.name &&
+      !generatedReply.toLocaleLowerCase().includes(name.toLocaleLowerCase())
+    ? `${name}, ${generatedReply}`
+    : generatedReply;
+  logStage("gemini_chat");
 
-  if (usedWebSearch) {
-    await saveLearnedAnswerBestEffort(
-      { question: text, answer: reply, machineModel, ownerAuthUserId },
-      saveLearnedAnswer,
+  if (webResults.web.length > 0) {
+    const saveTask = saveLearnedAnswerBestEffort(
+      {
+        question: text,
+        answer: reply,
+        machineModel: approvedModel ?? machineModel,
+        ownerAuthUserId,
+      },
+      services.saveLearnedAnswer,
       requestId,
     );
+    const runtime = (globalThis as typeof globalThis & {
+      EdgeRuntime?: { waitUntil: (task: Promise<unknown>) => void };
+    }).EdgeRuntime;
+    if (runtime?.waitUntil) runtime.waitUntil(saveTask);
+    else void saveTask;
   }
 
   const videos = webResults.youtube?.length ? webResults.youtube : [];

@@ -139,7 +139,9 @@ async function searchYoutubeViaApi(
     url.searchParams.set("regionCode", "IN");
   }
 
-  const response = await fetch(url.toString());
+  const response = await fetch(url.toString(), {
+    signal: AbortSignal.timeout(6_000),
+  });
   if (!response.ok) {
     const errBody = await response.text();
     console.error(
@@ -183,6 +185,7 @@ async function searchYoutubeViaTavily(
   const response = await fetch("https://api.tavily.com/search", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(6_000),
     body: JSON.stringify({
       api_key: apiKey,
       query: finalQuery,
@@ -232,7 +235,7 @@ async function searchYoutubeViaScrape(
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
       "Accept-Language": "ml-IN,ml;q=0.9,en-IN;q=0.8,en;q=0.7",
     },
-    signal: AbortSignal.timeout(12_000),
+    signal: AbortSignal.timeout(8_000),
   });
 
   if (!response.ok) {
@@ -300,13 +303,17 @@ export async function searchYoutube(
     }
   }
 
-  const [tavilyResults, scrapedResults] = await Promise.all([
+  const [tavilyResults, scrapedResults] = await Promise.allSettled([
     searchYoutubeViaTavily(query, machine),
     searchYoutubeViaScrape(query, machine),
   ]);
 
-  if (tavilyResults.length > 0) return tavilyResults;
-  if (scrapedResults.length > 0) return scrapedResults;
+  if (tavilyResults.status === "fulfilled" && tavilyResults.value.length > 0) {
+    return tavilyResults.value;
+  }
+  if (
+    scrapedResults.status === "fulfilled" && scrapedResults.value.length > 0
+  ) return scrapedResults.value;
 
   if (!apiKey) return fallbackSearchResults(query, "missing_key", machine);
   if (lastApiReason === "api_blocked") {

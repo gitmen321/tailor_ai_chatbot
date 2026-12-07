@@ -30,6 +30,10 @@ async function throwApiError(response, fallback) {
     origin_not_allowed: "This website is not authorized to use the API.",
     rate_limit_exceeded: "Too many requests. Please wait a moment and try again.",
     rate_limiter_unavailable: "The service is temporarily busy. Please try again shortly.",
+    ai_provider_timeout: "AI മറുപടി നൽകാൻ വൈകുന്നു. കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കൂ.",
+    embedding_timeout: "AI സേവനം പ്രതികരിക്കാൻ വൈകുന്നു. കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കൂ.",
+    ai_provider_rate_limited: "AI സേവനത്തിന്റെ പരിധി താൽക്കാലികമായി കഴിഞ്ഞു. കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കൂ.",
+    embedding_rate_limited: "AI സേവനത്തിന്റെ പരിധി താൽക്കാലികമായി കഴിഞ്ഞു. കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കൂ.",
     internal_error: "Something went wrong while processing your request. Please try again.",
   };
   throw new Error(
@@ -40,7 +44,11 @@ async function throwApiError(response, fallback) {
 
 async function fetchWithTimeout(url, options, timeoutMs) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  let timedOut = false;
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
   const externalSignal = options?.signal;
 
   if (externalSignal) {
@@ -55,6 +63,13 @@ async function fetchWithTimeout(url, options, timeoutMs) {
 
   try {
     return await fetch(url, { ...options, signal: controller.signal });
+  } catch (error) {
+    if (timedOut) {
+      const timeoutError = new Error("The request timed out. Please try again.");
+      timeoutError.name = "TimeoutError";
+      throw timeoutError;
+    }
+    throw error;
   } finally {
     clearTimeout(timeout);
   }
@@ -101,7 +116,7 @@ export async function fetchChatHistory({ signal } = {}) {
   return res.json();
 }
 
-export async function sendChatMessage({ text, imageBase64, imageMimeType, signal }) {
+export async function sendChatMessage({ text, imageBase64, imageMimeType, confirmedManualModel, signal }) {
   const res = await fetchWithTimeout(
     `${apiBase()}/api/chat`,
     {
@@ -111,6 +126,7 @@ export async function sendChatMessage({ text, imageBase64, imageMimeType, signal
         text,
         imageBase64: imageBase64 || null,
         imageMimeType: imageMimeType || null,
+        confirmedManualModel: confirmedManualModel || null,
       }),
       signal,
     },

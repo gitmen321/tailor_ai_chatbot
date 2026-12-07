@@ -55,14 +55,17 @@ export async function generateGeminiContent({
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(35_000),
         body: JSON.stringify(body),
       },
     );
-  } catch {
+  } catch (error) {
     throw new AppError(
       503,
-      "ai_provider_unavailable",
-      "The AI service is temporarily unavailable.",
+      error instanceof Error && error.name === "TimeoutError"
+        ? "ai_provider_timeout"
+        : "ai_provider_unavailable",
+      "The AI service did not respond in time. Please try again.",
     );
   }
 

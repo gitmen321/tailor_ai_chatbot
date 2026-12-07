@@ -14,6 +14,7 @@ export async function embedText768(text: string): Promise<number[]> {
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(12_000),
         body: JSON.stringify({
           requests: [{
             model: `models/${EMBEDDING_MODEL}`,
@@ -23,11 +24,13 @@ export async function embedText768(text: string): Promise<number[]> {
         }),
       },
     );
-  } catch {
+  } catch (error) {
     throw new AppError(
       503,
-      "embedding_unavailable",
-      "The AI service is temporarily unavailable.",
+      error instanceof Error && error.name === "TimeoutError"
+        ? "embedding_timeout"
+        : "embedding_unavailable",
+      "The AI service did not respond in time. Please try again.",
     );
   }
 

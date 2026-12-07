@@ -27,6 +27,7 @@ export async function runChatUseCase(
     requestId?: string;
     ownerAuthUserId?: string;
     userProfile?: ChatProfile;
+    confirmedManualModel?: string;
   },
 ) {
   const {
@@ -37,6 +38,7 @@ export async function runChatUseCase(
     requestId,
     ownerAuthUserId,
     userProfile,
+    confirmedManualModel,
   } = input;
   await deps.saveMessage(
     conversationId,
@@ -45,7 +47,7 @@ export async function runChatUseCase(
     imageBase64 ? "image" : null,
   );
   const recentHistory = await deps.loadRecentHistory(conversationId, 20);
-  const { reply, videos } = await deps.runAgent({
+  const { reply, videos, machineSuggestion } = await deps.runAgent({
     text,
     recentHistory,
     imageBase64,
@@ -53,10 +55,12 @@ export async function runChatUseCase(
     requestId,
     ownerAuthUserId,
     userProfile,
+    confirmedManualModel,
   });
   try {
     await deps.saveMessage(conversationId, "assistant", reply, null, {
       videos: videos ?? [],
+      ...(machineSuggestion ? { machineSuggestion, question: text } : {}),
     });
   } catch (error) {
     // The generated answer is still useful; persistence trouble must not turn it
@@ -67,5 +71,9 @@ export async function runChatUseCase(
       errorType: error instanceof Error ? error.name : "unknown",
     });
   }
-  return { reply, videos: videos ?? [] };
+  return {
+    reply,
+    videos: videos ?? [],
+    ...(machineSuggestion ? { machineSuggestion } : {}),
+  };
 }

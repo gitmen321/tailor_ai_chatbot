@@ -161,3 +161,13 @@ export async function searchMachineDocs(
   if (error) throw error;
   return data ?? [];
 }
+
+export async function listKnownManualModels(): Promise<string[]> {
+  const { data, error } = await getSupabase().from("machine_docs")
+    .select("machine_model").eq("source", "manual")
+    .is("owner_auth_user_id", null).limit(1000);
+  if (error) throw error;
+  return [
+    ...new Set((data ?? []).map((row) => row.machine_model).filter(Boolean)),
+  ];
+}

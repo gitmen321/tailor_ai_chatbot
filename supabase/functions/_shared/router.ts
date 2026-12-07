@@ -64,8 +64,11 @@ type Dependencies = {
       userProfile?: Profile;
       requestId?: string;
       ownerAuthUserId?: string;
+      confirmedManualModel?: string;
     },
-  ) => Promise<{ reply: string; videos: unknown[] }>;
+  ) => Promise<
+    { reply: string; videos: unknown[]; machineSuggestion?: string }
+  >;
   transcribeMalayalamAudio: typeof transcribeMalayalamAudio;
   synthesizeMalayalamSpeech: typeof synthesizeMalayalamSpeech;
   logRequest: typeof logRequest;
@@ -372,6 +375,14 @@ export function createHandler(overrides: Partial<Dependencies> = {}) {
           const text = asString(body.text);
           const imageBase64 = asString(body.imageBase64) ?? null;
           const imageMimeType = asString(body.imageMimeType) ?? null;
+          const confirmedManualModel = asString(body.confirmedManualModel);
+          if (confirmedManualModel && confirmedManualModel.length > 120) {
+            throw new AppError(
+              400,
+              "invalid_machine_model",
+              "Machine model confirmation is too long.",
+            );
+          }
           if (!text || text.length > 4000) {
             throw new AppError(
               400,
@@ -445,6 +456,7 @@ export function createHandler(overrides: Partial<Dependencies> = {}) {
             imageBase64,
             imageMimeType,
             userProfile,
+            confirmedManualModel,
             requestId,
             ...(identity.kind === "account"
               ? { ownerAuthUserId: identity.userId }

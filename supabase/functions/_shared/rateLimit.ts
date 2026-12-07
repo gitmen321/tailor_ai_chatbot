@@ -53,6 +53,7 @@ async function incrementLimit(key: string, limit: number, windowMs: number) {
     const redisKey = `tailor:${await digest(key)}`;
     const response = await fetch(`${url.replace(/\/$/, "")}/pipeline`, {
       method: "POST",
+      signal: AbortSignal.timeout(4_000),
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",

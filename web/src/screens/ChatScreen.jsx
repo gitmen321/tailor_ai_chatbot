@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   checkServerHealth,
+  fetchProfile,
   fetchChatHistory,
   fileToBase64,
   isChatUiCleared,
@@ -40,11 +41,16 @@ function mapHistoryRow(row) {
     content: row.content,
     hasImage: row.media_type === "image",
     videos,
+    machineSuggestion: row.metadata?.machineSuggestion,
+    question: row.metadata?.question,
   };
 }
 
 export default function ChatScreen() {
   const { user } = useAuth();
+  const [confirmedManualModel, setConfirmedManualModel] = useState(
+    () => localStorage.getItem(`tailor_confirmed_manual:${user.id}`) || ""
+  );
   const { wallpaperClass, wallpaperStyle } = useWallpaper();
   const {
     readAloud,
@@ -94,6 +100,17 @@ export default function ChatScreen() {
     const el = listRef.current;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    fetchProfile().then(({ profile }) => {
+      if (!alive || !profile.name) return;
+      setMessages((current) => current.map((message) => message.id === "welcome"
+        ? { ...message, content: `നമസ്കാരം ${profile.name}! നിങ്ങളുടെ തയ്യൽ മെഷീനെ കുറിച്ചോ തയ്യൽ ജോലിയെ കുറിച്ചോ ചോദിക്കാം. ടൈപ്പ് ചെയ്യുക, ശബ്ദസന്ദേശം അയയ്ക്കുക, അല്ലെങ്കിൽ ഫോട്ടോ എടുക്കുക.` }
+        : message));
+    }).catch(() => {});
+    return () => { alive = false; };
   }, []);
 
   useEffect(() => {
@@ -316,6 +333,7 @@ export default function ChatScreen() {
         text: outboundText,
         imageBase64,
         imageMimeType,
+        confirmedManualModel,
         signal: controller.signal,
       });
       setServerOk(true);
@@ -323,7 +341,8 @@ export default function ChatScreen() {
       const videos = data.videos ?? [];
       setMessages((prev) => [
         ...prev,
-        { id: `a-${Date.now()}`, role: "assistant", content: reply, videos },
+        { id: `a-${Date.now()}`, role: "assistant", content: reply, videos,
+          machineSuggestion: data.machineSuggestion, question: outboundText },
       ]);
       speakReply(reply);
     } catch (err) {
@@ -333,6 +352,8 @@ export default function ChatScreen() {
       setError(
         err?.name === "AbortError" || msg.includes("aborted")
           ? STOPPED_ML
+          : err?.name === "TimeoutError"
+            ? "മറുപടി ലഭിക്കാൻ കൂടുതൽ സമയം എടുക്കുന്നു. കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കൂ."
           : msg.includes("Failed to fetch") || err?.name === "TypeError"
             ? "സെർവർ ലഭ്യമല്ല. സെർവർ ഓൺലൈൻ ആണോ എന്ന് പരിശോധിക്കുക."
             : msg.length > 120
@@ -343,6 +364,30 @@ export default function ChatScreen() {
       setLoading(false);
       chatAbortRef.current = null;
       if (previewUrl) URL.revokeObjectURL(previewUrl);
+    }
+  }
+
+  async function confirmSuggestedMachine(message) {
+    if (loading || !message.machineSuggestion || !message.question) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await sendChatMessage({
+        text: message.question,
+        confirmedManualModel: message.machineSuggestion,
+      });
+      if (data.machineSuggestion) throw new Error("The manual match could not be confirmed. Please update your profile.");
+      localStorage.setItem(`tailor_confirmed_manual:${user.id}`, message.machineSuggestion);
+      setConfirmedManualModel(message.machineSuggestion);
+      setMessages((current) => [...current, {
+        id: `a-${Date.now()}`, role: "assistant", content: data.reply,
+        videos: data.videos ?? [],
+      }]);
+      speakReply(data.reply);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Could not confirm the machine. Please try again.");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -486,6 +531,14 @@ export default function ChatScreen() {
                   </p>
                 ) : null}
                 <p>{m.content}</p>
+                {m.machineSuggestion && m.question && confirmedManualModel !== m.machineSuggestion ? (
+                  <div className="machine-confirm-actions">
+                    <button type="button" onClick={() => void confirmSuggestedMachine(m)} disabled={loading}>
+                      അതെ, {m.machineSuggestion} ഉപയോഗിക്കാം
+                    </button>
+                    <Link to="/profile">Profile-ൽ തിരുത്തുക</Link>
+                  </div>
+                ) : null}
                 {m.videos?.length ? (
                   <div className="video-links">
                     <p className="video-links-title">

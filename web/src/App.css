@@ -2029,6 +2029,25 @@ h3 {
   background-position: center 72%;
 }
 
+.machine-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.machine-confirm-actions button,
+.machine-confirm-actions a {
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-glass-strong);
+  color: var(--ink);
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
 .wallpaper-upload-row {
   display: flex;
   flex-wrap: wrap;
