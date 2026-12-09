@@ -28,8 +28,6 @@ CREATE INDEX IF NOT EXISTS machine_docs_owner_model_idx
   ON public.machine_docs (owner_auth_user_id, machine_model)
   WHERE source = 'learned';
 
--- Pin the existing manual-search function's path, then add a user-scoped search
--- path for learned answers so one account's chat-derived knowledge stays private.
 ALTER FUNCTION public.match_machine_docs(public.vector, text, integer)
   SET search_path = public;
 
@@ -63,8 +61,6 @@ REVOKE ALL ON FUNCTION public.match_machine_docs_for_account(public.vector, text
 GRANT EXECUTE ON FUNCTION public.match_machine_docs_for_account(public.vector, text, integer, uuid)
   TO service_role;
 
--- Private profile/machine fields are kept on the existing user record. The
--- service-role API writes them after validating the caller's Auth JWT.
 CREATE POLICY users_select_own_account
   ON public.users FOR SELECT TO authenticated
   USING (auth_user_id = (SELECT auth.uid()));
@@ -90,7 +86,4 @@ CREATE POLICY messages_select_own_account
       WHERE conversation.id = messages.conversation_id
         AND account.auth_user_id = (SELECT auth.uid())
     )
-  );
-
--- machine_docs intentionally keeps RLS enabled with no direct user policy.
--- The Edge API reads shared manual chunks with its server-only service key.
+  );;

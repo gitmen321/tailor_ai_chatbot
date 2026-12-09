@@ -56,7 +56,7 @@ export async function runChatUseCase(
     } catch (error) {
       logRequest({ event: "client_chat_failed", requestId, errorType: error instanceof Error ? error.name : "unknown" });
       if (/client|measurement|order|measure|അളവ്|ക്ലയന്റ്|കസ്റ്റമർ/i.test(text)) {
-        clientAction = { reply: "I couldn't access client records right now. Please try again; I haven't saved this message." };
+        clientAction = { reply: "ഇപ്പോൾ ക്ലയന്റ് വിവരങ്ങൾ തുറക്കാനായില്ല. വീണ്ടും ശ്രമിക്കൂ. ഈ സന്ദേശത്തിലെ വിവരങ്ങൾ സേവ് ചെയ്തിട്ടില്ല." };
       }
     }
   }

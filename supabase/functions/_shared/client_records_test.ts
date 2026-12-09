@@ -72,6 +72,35 @@ Deno.test("assistant reads saved job context and updates only the matching accou
   assertEquals(owners, ["account-one", "account-one", "account-one", "account-one", "account-one"]);
 });
 
+Deno.test("general client questions list saved names in Malayalam", async () => {
+  let modelCalls = 0;
+  const deps = {
+    listClients: async (owner: string) => {
+      assertEquals(owner, "account-one");
+      return [{ id: "client-one", name: "Zahira" }, { id: "client-two", name: "Anu" }];
+    },
+    generateGeminiContent: async () => { modelCalls++; return JSON.stringify({ action: "read", clientName: null }); },
+  } as never;
+  const first = await handleClientChat("account-one", "ende client details enthokkeyahnu?", [], deps);
+  const second = await handleClientChat("account-one", "ulla clients ne paty parayoo", [], deps);
+  const third = await handleClientChat("account-one", "Which client details can you show?", [], deps);
+  for (const answer of [first, second, third]) {
+    assertEquals(answer?.reply?.includes("Zahira, Anu"), true);
+    assertEquals(answer?.reply?.includes("ഏത് ക്ലയന്റിന്റെ വിവരമാണ് വേണ്ടത്?"), true);
+  }
+  assertEquals(modelCalls, 1);
+});
+
+Deno.test("specific client details remain in Malayalam", async () => {
+  const result = await handleClientChat("account-one", "Zahira's blouse details", [], {
+    generateGeminiContent: async () => JSON.stringify({ action: "read", clientName: "Zahira", garmentName: "Blouse" }),
+    listClients: async () => [{ id: "client-one", name: "Zahira" }],
+    getClient: async () => ({ id: "client-one", name: "Zahira", tailor_jobs: [{ id: "job-one", garment_name: "Blouse", measurements: [{ label: "Chest", value: 34, unit: "in" }], fabric_color: "Blue", style_notes: "", requirements: "", price_inr: 800, due_date: null, status: "draft" }] }),
+  } as never);
+  assertEquals(result?.reply?.includes("അളവുകൾ: Chest: 34 in"), true);
+  assertEquals(result?.reply?.includes("നിരക്ക്: ₹800"), true);
+});
+
 Deno.test("saved client context reaches the normal tailoring assistant", async () => {
   let receivedContext = "";
   const result = await runChatUseCase({
