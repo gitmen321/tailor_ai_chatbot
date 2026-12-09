@@ -43,6 +43,8 @@ function mapHistoryRow(row) {
     videos,
     machineSuggestion: row.metadata?.machineSuggestion,
     question: row.metadata?.question,
+    clientId: row.metadata?.clientId,
+    jobId: row.metadata?.jobId,
   };
 }
 
@@ -190,15 +192,6 @@ export default function ChatScreen() {
     setError(STOPPED_ML);
   }
 
-  function handleClearChat() {
-    setChatUiCleared(user.id, true);
-    setMessages([welcomeMessage()]);
-    setError(null);
-    setTranscribeError(null);
-    setText("");
-    clearPendingImage();
-  }
-
   function handleRestoreHistory() {
     setChatUiCleared(user.id, false);
     setHistoryLoaded(false);
@@ -342,7 +335,8 @@ export default function ChatScreen() {
       setMessages((prev) => [
         ...prev,
         { id: `a-${Date.now()}`, role: "assistant", content: reply, videos,
-          machineSuggestion: data.machineSuggestion, question: outboundText },
+          machineSuggestion: data.machineSuggestion, question: outboundText,
+          clientId: data.clientId, jobId: data.jobId },
       ]);
       speakReply(reply);
     } catch (err) {
@@ -466,15 +460,9 @@ export default function ChatScreen() {
               <Icon name={readAloud ? "volume-on" : "volume-off"} />
             )}
           </button>
-          <button
-            type="button"
-            className="icon-btn is-danger"
-            onClick={handleClearChat}
-            aria-label="Clear chat on screen"
-            title="Clear chat (saved in database)"
-          >
-            <Icon name="trash" />
-          </button>
+          <Link to="/clients" className="icon-btn" aria-label="Clients and measurements" title="Clients and measurements">
+            <Icon name="ruler" />
+          </Link>
           <Link to="/profile" className="icon-btn" aria-label="Profile">
             <Icon name="user" />
           </Link>
@@ -531,6 +519,7 @@ export default function ChatScreen() {
                   </p>
                 ) : null}
                 <p>{m.content}</p>
+                {m.clientId ? <Link className="records-chat-link" to={m.jobId ? `/clients/${m.clientId}/jobs/${m.jobId}` : `/clients/${m.clientId}`}>Review client record</Link> : null}
                 {m.machineSuggestion && m.question && confirmedManualModel !== m.machineSuggestion ? (
                   <div className="machine-confirm-actions">
                     <button type="button" onClick={() => void confirmSuggestedMachine(m)} disabled={loading}>

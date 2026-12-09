@@ -21,6 +21,7 @@ I am planning to expand this to all Mallu tailors. Same idea: Malayalam-first he
 - RAG over the real machine manual (chunked, embedded, stored in Postgres + pgvector)
 - Falls back to web search and YouTube when the manual is thin, then saves those answers so it gets better over time
 - PWA accounts keep their own profile, machine brand/model, and private chat history
+- Client records keep separate stitching jobs with flexible measurements, fabric and style notes, price, due date, and status; the assistant can save and recall these details in chat
 - Grounded in each account’s saved machine details; the assistant does not assume unprovided machine specifications
 
 ## Stack

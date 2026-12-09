@@ -2758,3 +2758,35 @@ h3 {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Client records */
+.records-page { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+.records-card { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow-xs); display: flex; flex-direction: column; gap: 10px; }
+.records-card h2 { margin: 0; font-size: 1rem; color: var(--ink); }
+.records-card label { color: var(--ink-2); font-size: .86rem; font-weight: 700; }
+.records-card .text-input { width: 100%; min-width: 0; box-sizing: border-box; }
+.records-card textarea { resize: vertical; }
+.records-card small, .records-hint, .records-empty { color: var(--muted); font-size: .82rem; line-height: 1.5; }
+.records-card small { display: block; margin-top: 5px; }
+.records-inline { display: flex; gap: 8px; align-items: center; }
+.records-list, .records-form { display: flex; flex-direction: column; gap: 12px; }
+.records-link { text-decoration: none; color: var(--ink); gap: 3px; }
+.records-link span { color: var(--muted); font-size: .82rem; }
+.records-link:hover { border-color: var(--accent); }
+.records-primary { border: 0; border-radius: var(--radius-sm); background: var(--accent); color: var(--accent-ink); padding: 12px 17px; font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.records-primary:disabled { opacity: .6; cursor: wait; }
+.records-full { display: block; width: 100%; box-sizing: border-box; }
+.records-text-btn { border: 0; background: transparent; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; text-align: left; padding: 5px 0; }
+.records-danger { border: 1px solid var(--danger); background: var(--danger-soft); color: var(--danger); border-radius: var(--radius-sm); padding: 10px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+.records-client-head { flex-direction: row; justify-content: space-between; align-items: center; }
+.records-suggestions { display: flex; flex-wrap: wrap; gap: 7px; }
+.records-suggestions button { border: 1px solid var(--hairline-strong); border-radius: var(--radius-pill); background: var(--surface-2); color: var(--ink-2); font: inherit; font-size: .78rem; padding: 7px 10px; cursor: pointer; }
+.records-measure { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, .8fr) 68px 30px; gap: 5px; align-items: center; }
+.records-measure button { border: 0; background: transparent; color: var(--danger); font-size: 1.3rem; cursor: pointer; }
+.records-chat-link { display: inline-block; margin-top: 10px; color: var(--accent); font-size: .82rem; font-weight: 700; }
+.records-dialog-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.5); display: grid; place-items: center; padding: 20px; }
+.records-dialog { background: var(--surface); color: var(--ink); border-radius: var(--radius-lg); padding: 22px; width: min(100%, 380px); box-shadow: var(--shadow-lg); }
+.records-dialog h2 { font-size: 1.15rem; margin: 0 0 10px; }
+.records-dialog p { line-height: 1.5; color: var(--ink-2); }
+.records-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.records-dialog-actions button:first-child { background: var(--surface-3); border: 0; border-radius: var(--radius-sm); padding: 10px 14px; color: var(--ink); font: inherit; cursor: pointer; }

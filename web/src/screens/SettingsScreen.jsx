@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import InstallSettingsCard from "../components/InstallSettingsCard.jsx";
 import ScreenHeader from "../components/ScreenHeader.jsx";
+import { setChatUiCleared } from "../api.js";
+import { useAuth } from "../contexts/AuthContext.jsx";
 import { useTheme } from "../contexts/ThemeContext.jsx";
 import { useVoiceSettings } from "../contexts/VoiceSettingsContext.jsx";
 import {
@@ -13,6 +15,8 @@ import {
 const APP_VERSION = "0.2.0";
 
 export default function SettingsScreen() {
+  const { user } = useAuth();
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
   const { preference, setPreference } = useTheme();
   const {
     readAloud,
@@ -218,6 +222,14 @@ export default function SettingsScreen() {
         </section>
 
         <section className="settings-group">
+          <h2 className="settings-group-title"><Icon name="trash" size={13} /> Chat display</h2>
+          <div className="settings-card">
+            <p className="settings-hint">Hide the chat from this device. Saved history remains available and can be restored in chat.</p>
+            <button type="button" className="records-danger" onClick={() => setShowClearConfirm(true)}>Clear chat from this screen</button>
+          </div>
+        </section>
+
+        <section className="settings-group">
           <h2 className="settings-group-title">
             <Icon name="sparkle" size={13} />
             About
@@ -231,6 +243,13 @@ export default function SettingsScreen() {
           </div>
         </section>
       </div>
+      {showClearConfirm && <div className="records-dialog-backdrop" role="presentation" onClick={() => setShowClearConfirm(false)}>
+        <div className="records-dialog" role="alertdialog" aria-modal="true" aria-labelledby="clear-chat-title" aria-describedby="clear-chat-description" onClick={(event) => event.stopPropagation()}>
+          <h2 id="clear-chat-title">Clear chat from this screen?</h2>
+          <p id="clear-chat-description">Messages will be hidden on this device. Your saved chat history is not deleted, and you can restore it from chat.</p>
+          <div className="records-dialog-actions"><button type="button" onClick={() => setShowClearConfirm(false)}>Cancel</button><button type="button" className="records-danger" onClick={() => { setChatUiCleared(user.id, true); setShowClearConfirm(false); }}>Clear screen</button></div>
+        </div>
+      </div>}
     </div>
   );
 }

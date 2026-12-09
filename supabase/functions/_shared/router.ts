@@ -22,6 +22,8 @@ import {
   updateProfileUseCase,
 } from "./application/profileService.ts";
 import { getHistoryUseCase } from "./application/historyService.ts";
+import { listClients, getClient, createClient, updateClient, deleteClient, createJob, getJob, updateJob, deleteJob } from "./application/clientService.ts";
+import { handleClientChat } from "./application/clientChatService.ts";
 
 const MAX_JSON_BODY_BYTES = 12 * 1024 * 1024;
 const MAX_IMAGE_BASE64_LENGTH = 7 * 1024 * 1024;
@@ -67,11 +69,17 @@ type Dependencies = {
       confirmedManualModel?: string;
     },
   ) => Promise<
-    { reply: string; videos: unknown[]; machineSuggestion?: string }
+    { reply: string; videos: unknown[]; machineSuggestion?: string; clientId?: string; jobId?: string }
   >;
   transcribeMalayalamAudio: typeof transcribeMalayalamAudio;
   synthesizeMalayalamSpeech: typeof synthesizeMalayalamSpeech;
   logRequest: typeof logRequest;
+  clientRecords: {
+    listClients: typeof listClients; getClient: typeof getClient;
+    createClient: typeof createClient; updateClient: typeof updateClient;
+    deleteClient: typeof deleteClient; createJob: typeof createJob;
+    getJob: typeof getJob; updateJob: typeof updateJob; deleteJob: typeof deleteJob;
+  };
 };
 
 const defaults: Dependencies = {
@@ -88,10 +96,11 @@ const defaults: Dependencies = {
   saveMessage,
   runAgent,
   runChat: (input) =>
-    runChatUseCase({ saveMessage, loadRecentHistory, runAgent }, input),
+    runChatUseCase({ saveMessage, loadRecentHistory, runAgent, handleClientChat }, input),
   transcribeMalayalamAudio,
   synthesizeMalayalamSpeech,
   logRequest,
+  clientRecords: { listClients, getClient, createClient, updateClient, deleteClient, createJob, getJob, updateJob, deleteJob },
 };
 
 async function readJson(req: Request): Promise<Record<string, unknown>> {
@@ -203,7 +212,25 @@ export function createHandler(overrides: Partial<Dependencies> = {}) {
         identityKind = identity.kind;
         const ip = clientIp(req);
 
-        if (req.method === "GET" && path === "/profile") {
+        const clientId = /^\/clients\/([0-9a-f-]{36})$/i.exec(path)?.[1];
+        const clientJobsId = /^\/clients\/([0-9a-f-]{36})\/jobs$/i.exec(path)?.[1];
+        const jobId = /^\/jobs\/([0-9a-f-]{36})$/i.exec(path)?.[1];
+        if (path === "/clients" || clientId || clientJobsId || jobId) {
+          if (identity.kind !== "account") throw new AppError(403, "forbidden", "Client records require a signed-in account.");
+          await deps.enforceRateLimits(`user:${identity.userId}`, ip, "profile");
+          const owner = identity.userId;
+          const records = deps.clientRecords;
+          if (req.method === "GET" && path === "/clients") response = jsonResponse(req, { clients: await records.listClients(owner) });
+          else if (req.method === "POST" && path === "/clients") response = jsonResponse(req, { client: await records.createClient(owner, (await readJson(req)).name) }, 201);
+          else if (req.method === "GET" && clientId) response = jsonResponse(req, { client: await records.getClient(owner, clientId) });
+          else if (req.method === "PATCH" && clientId) response = jsonResponse(req, { client: await records.updateClient(owner, clientId, (await readJson(req)).name) });
+          else if (req.method === "DELETE" && clientId) { await records.deleteClient(owner, clientId); response = jsonResponse(req, { ok: true }); }
+          else if (req.method === "POST" && clientJobsId) response = jsonResponse(req, { job: await records.createJob(owner, clientJobsId, await readJson(req)) }, 201);
+          else if (req.method === "GET" && jobId) response = jsonResponse(req, { job: await records.getJob(owner, jobId) });
+          else if (req.method === "PUT" && jobId) response = jsonResponse(req, { job: await records.updateJob(owner, jobId, await readJson(req)) });
+          else if (req.method === "DELETE" && jobId) { await records.deleteJob(owner, jobId); response = jsonResponse(req, { ok: true }); }
+          else throw new AppError(405, "method_not_allowed", "This method is not supported.");
+        } else if (req.method === "GET" && path === "/profile") {
           if (identity.kind !== "account") {
             throw new AppError(
               403,

@@ -80,6 +80,7 @@ Before applying the migration, confirm the correct owner for any legacy profile 
 3. Configure Auth rate limits under **Authentication → Rate Limits**. Enable Cloudflare Turnstile in Auth bot protection, add its **secret key** in Supabase and the matching **site key** as `VITE_TURNSTILE_SITE_KEY` in each PWA build environment. The PWA sends CAPTCHA tokens on email/password sign-up and sign-in.
 4. Provision an Upstash Redis database and set its REST URL/token as Edge Function secrets. Keep the credentials out of the PWA and WhatsApp configuration.
 5. The account/RLS migration `20261119130504_multi_user_accounts_and_rls.sql` is already applied to the main Supabase project. It was applied only after confirming there were no users with multiple conversations. Existing legacy rows remain unassigned. Do not apply the migration again; deploy the matching Edge API only after the required secrets are configured.
+   Before releasing client records, apply `supabase/migrations/20261209120000_client_jobs.sql` to the same project, then deploy the updated Edge API and web PWA. The migration adds private client/job tables and does not change existing chat records.
 6. If the original user’s old chat should carry over, create that user’s Auth account, positively identify their `public.users.id`, then assign only that row’s `auth_user_id` with an operator-only SQL update. Do not expose a public self-claim endpoint.
 
 ### Later: custom email delivery and public OAuth

@@ -12,6 +12,8 @@ import SettingsScreen from "./screens/SettingsScreen.jsx";
 import ProfileScreen from "./screens/ProfileScreen.jsx";
 import AuthScreen from "./screens/AuthScreen.jsx";
 import ProfileSetupScreen from "./screens/ProfileSetupScreen.jsx";
+import ClientsScreen from "./screens/ClientsScreen.jsx";
+import JobScreen from "./screens/JobScreen.jsx";
 import RequireAuth from "./components/RequireAuth.jsx";
 import { useAuth } from "./contexts/AuthContext.jsx";
 import "./App.css";
@@ -30,6 +32,9 @@ function AppRoutes() {
           <Route element={<RequireAuth profile />}>
             <Route path="/chat" element={<AccountChatScreen />} />
             <Route path="/settings" element={<SettingsScreen />} />
+            <Route path="/clients" element={<ClientsScreen />} />
+            <Route path="/clients/:clientId" element={<ClientsScreen />} />
+            <Route path="/clients/:clientId/jobs/:jobId" element={<JobScreen />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

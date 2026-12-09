@@ -119,6 +119,25 @@ export async function fetchChatHistory({ signal } = {}) {
   return res.json();
 }
 
+async function clientRequest(path, method = "GET", body) {
+  const res = await fetchWithTimeout(`${apiBase()}/api${path}`, {
+    method,
+    headers: await authHeaders(),
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  }, 15000);
+  if (!res.ok) await throwApiError(res, `Client request failed (${res.status})`);
+  return res.json();
+}
+
+export const listClients = () => clientRequest("/clients");
+export const getClient = (id) => clientRequest(`/clients/${encodeURIComponent(id)}`);
+export const createClient = (name) => clientRequest("/clients", "POST", { name });
+export const updateClient = (id, name) => clientRequest(`/clients/${encodeURIComponent(id)}`, "PATCH", { name });
+export const deleteClient = (id) => clientRequest(`/clients/${encodeURIComponent(id)}`, "DELETE");
+export const createJob = (clientId, job) => clientRequest(`/clients/${encodeURIComponent(clientId)}/jobs`, "POST", job);
+export const updateJob = (id, job) => clientRequest(`/jobs/${encodeURIComponent(id)}`, "PUT", job);
+export const deleteJob = (id) => clientRequest(`/jobs/${encodeURIComponent(id)}`, "DELETE");
+
 export async function sendChatMessage({ text, imageBase64, imageMimeType, confirmedManualModel, signal }) {
   const res = await fetchWithTimeout(
     `${apiBase()}/api/chat`,
