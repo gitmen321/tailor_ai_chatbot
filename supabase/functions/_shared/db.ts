@@ -1,6 +1,7 @@
 import { env } from "./env.ts";
 import { getSupabase } from "./infrastructure/supabaseClient.ts";
 import { getOrCreateAccountProfile } from "./repositories/profileRepository.ts";
+import { machineKey } from "./machineIdentity.ts";
 
 export async function getOrCreateUser(
   whatsappNumber: string,
@@ -143,9 +144,17 @@ export async function searchMachineDocs(
   machineModel: string,
   matchCount = 4,
   ownerAuthUserId?: string,
+  machineBrand?: string,
 ) {
   const supabase = getSupabase();
-  const { data, error } = ownerAuthUserId
+  const { data, error } = machineBrand
+    ? await supabase.rpc("match_shared_machine_docs", {
+      query_embedding: queryEmbedding,
+      match_machine_key: machineKey(machineBrand, machineModel),
+      match_count: matchCount,
+      requesting_user_id: ownerAuthUserId ?? null,
+    })
+    : ownerAuthUserId
     ? await supabase.rpc("match_machine_docs_for_account", {
       query_embedding: queryEmbedding,
       match_machine_model: machineModel,
@@ -162,12 +171,11 @@ export async function searchMachineDocs(
   return data ?? [];
 }
 
-export async function listKnownManualModels(): Promise<string[]> {
-  const { data, error } = await getSupabase().from("machine_docs")
-    .select("machine_model").eq("source", "manual")
-    .is("owner_auth_user_id", null).limit(1000);
+export async function listKnownManualModels(brand?: string): Promise<string[]> {
+  if (!brand) return [];
+  const { data, error } = await getSupabase().rpc("list_shared_manual_models", {
+    match_brand: brand,
+  });
   if (error) throw error;
-  return [
-    ...new Set((data ?? []).map((row) => row.machine_model).filter(Boolean)),
-  ];
+  return (data ?? []).map((row: { machine_model: string }) => row.machine_model);
 }

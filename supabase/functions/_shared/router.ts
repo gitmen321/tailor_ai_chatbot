@@ -24,6 +24,7 @@ import {
 import { getHistoryUseCase } from "./application/historyService.ts";
 import { listClients, getClient, createClient, updateClient, deleteClient, createJob, getJob, updateJob, deleteJob } from "./application/clientService.ts";
 import { handleClientChat } from "./application/clientChatService.ts";
+import { getMachineGuideJob, uploadMachineGuide } from "./machineKnowledge.ts";
 
 const MAX_JSON_BODY_BYTES = 12 * 1024 * 1024;
 const MAX_IMAGE_BASE64_LENGTH = 7 * 1024 * 1024;
@@ -52,6 +53,8 @@ type Dependencies = {
     userId: string,
     profile: { name: string; machineBrand: string; machineModel: string },
   ) => Promise<Profile>;
+  uploadMachineGuide: typeof uploadMachineGuide;
+  getMachineGuideJob: typeof getMachineGuideJob;
   getOrCreateUser: typeof getOrCreateUser;
   loadChatHistory: typeof loadChatHistory;
   loadRecentHistory: typeof loadRecentHistory;
@@ -90,6 +93,8 @@ const defaults: Dependencies = {
   getAccountConversationId,
   getHistory: getHistoryUseCase,
   updateProfile: updateProfileUseCase,
+  uploadMachineGuide,
+  getMachineGuideJob,
   getOrCreateUser,
   loadChatHistory,
   loadRecentHistory,
@@ -215,6 +220,7 @@ export function createHandler(overrides: Partial<Dependencies> = {}) {
         const clientId = /^\/clients\/([0-9a-f-]{36})$/i.exec(path)?.[1];
         const clientJobsId = /^\/clients\/([0-9a-f-]{36})\/jobs$/i.exec(path)?.[1];
         const jobId = /^\/jobs\/([0-9a-f-]{36})$/i.exec(path)?.[1];
+        const guideId = /^\/machine-guides\/([0-9a-f-]{36})$/i.exec(path)?.[1];
         if (path === "/clients" || clientId || clientJobsId || jobId) {
           if (identity.kind !== "account") throw new AppError(403, "forbidden", "Client records require a signed-in account.");
           await deps.enforceRateLimits(`user:${identity.userId}`, ip, "profile");
@@ -230,6 +236,55 @@ export function createHandler(overrides: Partial<Dependencies> = {}) {
           else if (req.method === "PUT" && jobId) response = jsonResponse(req, { job: await records.updateJob(owner, jobId, await readJson(req)) });
           else if (req.method === "DELETE" && jobId) { await records.deleteJob(owner, jobId); response = jsonResponse(req, { ok: true }); }
           else throw new AppError(405, "method_not_allowed", "This method is not supported.");
+        } else if (path === "/machine-guides" && req.method === "POST") {
+          if (identity.kind !== "account") throw new AppError(403, "forbidden", "Sign in to upload a guide.");
+          await deps.enforceRateLimits(`user:${identity.userId}`, ip, "profile");
+          const profile = await deps.getProfile(identity.userId) as Profile;
+          requiredProfile(profile);
+          const contentType = req.headers.get("content-type") ?? "";
+          if (!contentType.toLowerCase().startsWith("multipart/form-data")) {
+            throw new AppError(415, "unsupported_media_type", "Use multipart/form-data.");
+          }
+          if (Number(req.headers.get("content-length") ?? 0) > 6 * 1024 * 1024) {
+            throw new AppError(413, "payload_too_large", "Guide is too large.");
+          }
+          const reader = req.body?.getReader();
+          if (!reader) throw new AppError(400, "invalid_guide", "A guide file is required.");
+          const parts: Uint8Array[] = [];
+          let total = 0;
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            total += value.byteLength;
+            if (total > 6 * 1024 * 1024) {
+              await reader.cancel();
+              throw new AppError(413, "payload_too_large", "Guide is too large.");
+            }
+            parts.push(value);
+          }
+          const multipartBytes = new Uint8Array(total);
+          let offset = 0;
+          for (const part of parts) {
+            multipartBytes.set(part, offset);
+            offset += part.byteLength;
+          }
+          const form = await new Response(multipartBytes, {
+            headers: { "content-type": contentType },
+          }).formData();
+          const file = form.get("file");
+          if (!(file instanceof File)) throw new AppError(400, "invalid_guide", "A guide file is required.");
+          try {
+            response = jsonResponse(req, { guide: await deps.uploadMachineGuide(identity.userId, profile as { machine_brand: string; machine_model: string }, file) }, 202);
+          } catch (error) {
+            if (error instanceof Error && /Guide|PDF/.test(error.message)) throw new AppError(400, "invalid_guide", error.message);
+            throw error;
+          }
+        } else if (guideId && req.method === "GET") {
+          if (identity.kind !== "account") throw new AppError(403, "forbidden", "Sign in to view guide status.");
+          await deps.enforceRateLimits(`user:${identity.userId}`, ip, "profile");
+          const guide = await deps.getMachineGuideJob(identity.userId, guideId);
+          if (!guide) throw new AppError(404, "not_found", "Guide not found.");
+          response = jsonResponse(req, { guide });
         } else if (req.method === "GET" && path === "/profile") {
           if (identity.kind !== "account") {
             throw new AppError(

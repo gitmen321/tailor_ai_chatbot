@@ -53,6 +53,8 @@ Required secrets:
 | `PRIMARY_USER_NAME` | Legacy WhatsApp prompt fallback only |
 | `YOUTUBE_API_KEY` | Optional |
 | `TAVILY_API_KEY` | Optional web search |
+| `MACHINE_KNOWLEDGE_WORKER_SECRET` | Random server-only secret for the scheduled guide ingestion worker |
+| `MACHINE_GUIDE_TRUSTED_HOSTS` | Optional JSON brand-to-domain allowlist for authorized support sites, e.g. `{"usha":["support.example.com"]}` |
 | `MACHINE_BRAND` | e.g. `Usha` |
 | `MACHINE_MODEL` | e.g. `Quick Stitch Master` |
 | `WHATSAPP_API_AUTH_TOKEN` | Fresh, server-only secret matching the WhatsApp service credential; rotate the old shared browser token |
@@ -93,7 +95,23 @@ Deploy:
 
 ```powershell
 npx supabase functions deploy api --no-verify-jwt
+npx supabase functions deploy machine-knowledge-worker --no-verify-jwt
 ```
+
+For shared machine knowledge, apply `supabase/migrations/20261214120000_shared_machine_knowledge.sql` before deploying either function. The migration adds the private guide bucket, machine identity columns, and a durable ingestion job table. Add `MACHINE_KNOWLEDGE_WORKER_SECRET` to Edge Function secrets and to Supabase Vault as `machine_knowledge_worker_secret`. Add the project URL to Vault as `machine_knowledge_project_url`. Then enable `pg_cron` and `pg_net` and schedule the worker:
+
+```sql
+select cron.schedule('machine-knowledge-worker', '* * * * *', $$
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'machine_knowledge_project_url') || '/functions/v1/machine-knowledge-worker',
+    headers := jsonb_build_object('Content-Type', 'application/json',
+      'x-worker-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'machine_knowledge_worker_secret')),
+    body := '{}'::jsonb
+  );
+$$);
+```
+
+`PUT /api/profile` queues official document discovery using the saved brand and model. A signed-in client may later send `POST /api/machine-guides` as `multipart/form-data` with one `file` field (PDF, Markdown, or text; up to 5 MB). It returns `202` with a guide ID; `GET /api/machine-guides/:id` reports status to the uploader. The current PWA has no upload control. `TAVILY_API_KEY` is required for automatic discovery; without it, discovery jobs fail while profile save and chat remain available.
 
 Health check:
 

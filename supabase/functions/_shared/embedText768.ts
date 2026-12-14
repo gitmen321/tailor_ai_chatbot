@@ -60,3 +60,25 @@ export async function embedText768(text: string): Promise<number[]> {
   }
   return vector;
 }
+
+export async function embedTexts768(texts: string[]): Promise<number[][]> {
+  if (!texts.length || texts.length > 24) throw new Error("Invalid embedding batch size");
+  const apiKey = requireEnv("GOOGLE_API_KEY");
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${EMBEDDING_MODEL}:batchEmbedContents?key=${apiKey}`,
+    { method: "POST", headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(35_000),
+      body: JSON.stringify({ requests: texts.map((text) => ({
+        model: `models/${EMBEDDING_MODEL}`, content: { parts: [{ text }] },
+        outputDimensionality: EMBEDDING_DIMENSIONS,
+      })) }),
+    },
+  );
+  if (!response.ok) throw new Error("Embedding batch unavailable");
+  const data = await response.json();
+  const vectors = (data.embeddings ?? []).map((item: { values?: number[] }) => item.values ?? []);
+  if (vectors.length !== texts.length || vectors.some((vector: number[]) => vector.length !== EMBEDDING_DIMENSIONS)) {
+    throw new Error("Invalid embedding batch response");
+  }
+  return vectors;
+}

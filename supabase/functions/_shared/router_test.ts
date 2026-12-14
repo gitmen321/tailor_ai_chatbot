@@ -369,6 +369,34 @@ Deno.test("learned-answer persistence failure is best-effort", async () => {
   assertEquals(saved, false);
 });
 
+Deno.test("guide upload uses the signed-in account machine and status is private", async () => {
+  let uploadedFor = "";
+  const id = "a94a8fe5-4bc0-4f66-8505-e97086e27b4c";
+  const handler = makeHandler({
+    uploadMachineGuide: async (owner: string, profile: typeof completeProfile, file: File) => {
+      uploadedFor = `${owner}:${profile.machine_brand}:${profile.machine_model}:${file.name}`;
+      return { id, status: "pending" };
+    },
+    getMachineGuideJob: async (owner: string) => owner === "auth-user-1"
+      ? { id, status: "pending" } : null,
+  });
+  const form = new FormData();
+  form.set("file", new File(["Usha Quick Stitch guide"], "guide.txt", { type: "text/plain" }));
+  const uploaded = await handler(new Request("https://api.example.test/api/machine-guides", {
+    method: "POST", body: form,
+  }));
+  assertEquals(uploaded.status, 202);
+  assertEquals(uploadedFor, "auth-user-1:Usha:Quick Stitch:guide.txt");
+  const status = await handler(new Request(`https://api.example.test/api/machine-guides/${id}`));
+  assertEquals(status.status, 200);
+  const otherUser = makeHandler({
+    authenticate: async () => ({ kind: "account", userId: "auth-user-2" }),
+    getMachineGuideJob: async () => null,
+  });
+  const hidden = await otherUser(new Request(`https://api.example.test/api/machine-guides/${id}`));
+  assertEquals(hidden.status, 404);
+});
+
 Deno.test("100 concurrent signed-in chats keep each account context isolated", async () => {
   const handler = makeHandler({
     authenticate: async (req: Request) => ({

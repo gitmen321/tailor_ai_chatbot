@@ -4,3 +4,7 @@ project_id = "vdohxjqzczhmgfuedrwj"
 [functions.api]
 enabled = true
 verify_jwt = false
+
+[functions.machine-knowledge-worker]
+enabled = true
+verify_jwt = false

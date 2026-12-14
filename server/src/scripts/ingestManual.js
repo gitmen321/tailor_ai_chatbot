@@ -106,10 +106,11 @@ async function embedDocuments768(texts, apiKey) {
 
 async function main() {
   const machineModel = process.env.MACHINE_MODEL;
+  const machineBrand = process.env.MACHINE_BRAND;
   const googleApiKey = process.env.GOOGLE_API_KEY;
 
-  if (!machineModel) {
-    throw new Error("MACHINE_MODEL is required in environment");
+  if (!machineModel || !machineBrand) {
+    throw new Error("MACHINE_BRAND and MACHINE_MODEL are required in environment");
   }
   if (!googleApiKey) {
     throw new Error("GOOGLE_API_KEY is required in environment");
@@ -140,8 +141,13 @@ async function main() {
     }
   }
 
+  const normalize = (value) => value.trim().toLocaleLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/\s+/g, " ");
+  const key = `${normalize(machineBrand)}|${normalize(machineModel)}`;
   const rows = chunks.map((content, index) => ({
+    machine_brand: machineBrand,
     machine_model: machineModel,
+    machine_key: key,
     content,
     embedding: vectors[index],
   }));

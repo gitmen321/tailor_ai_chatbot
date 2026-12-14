@@ -199,7 +199,7 @@ export async function searchMachineDocs(queryEmbedding, machineModel, matchCount
 }
 
 /**
- * Remove all manual chunks for a machine model (idempotent re-ingest).
+ * Remove only CLI-managed manual chunks for a machine model.
  * @param {string} machineModel
  * @returns {Promise<number>}
  */
@@ -207,7 +207,10 @@ export async function deleteMachineDocsForModel(machineModel) {
   const { error, count } = await supabase
     .from("machine_docs")
     .delete({ count: "exact" })
-    .eq("machine_model", machineModel);
+    .eq("machine_model", machineModel)
+    .eq("source", "manual")
+    .is("source_job_id", null)
+    .is("owner_auth_user_id", null);
 
   if (error) throw error;
   return count ?? 0;
