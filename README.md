@@ -18,8 +18,8 @@ I am planning to expand this to all Mallu tailors. Same idea: Malayalam-first he
 
 - Answers in Malayalam about her Usha Quick Stitch (and garment stitching, not only machine repair)
 - Voice in, voice out — Malayalam speech-to-text and TTS, plus photos
-- RAG over the real machine manual (chunked, embedded, stored in Postgres + pgvector)
-- Falls back to web search and YouTube when the manual is thin, then saves those answers so it gets better over time
+- RAG over a compiled model-specific reference guide (chunked, embedded, stored in Postgres + pgvector)
+- Falls back to web search and YouTube when retrieved guide chunks are weak or absent; verified, source-backed machine guidance may be saved for reuse
 - PWA accounts keep their own profile, machine brand/model, and private chat history
 - Client records keep separate stitching jobs with flexible measurements, fabric and style notes, price, due date, and status; the assistant can save and recall these details in chat
 - Grounded in each account’s saved machine details; the assistant does not assume unprovided machine specifications
@@ -38,6 +38,10 @@ I am planning to expand this to all Mallu tailors. Same idea: Malayalam-first he
 ## Architecture and security
 
 The React PWA handles account setup and chat. The Supabase Edge API validates Auth sessions, applies shared rate limits, then routes requests through controllers and use cases to database repositories and provider adapters. Postgres stores private account profiles, machine details, conversations, and messages; machine guides are searched with pgvector by exact brand and model. Verified, source-backed machine guidance is shared across matching accounts; legacy unverified learned answers remain private. The Node server retains ingestion tooling and the legacy Express reference runtime. The Baileys bot remains a separate server-side integration and is not linked to PWA accounts.
+
+![Tailor AI Assistant architecture: React PWA, Deno Edge API, Supabase Auth, Postgres chat and pgvector knowledge, Gemini, and separate guide ingestion](docs/interview/architecture-page-01.svg)
+
+The diagram shows the current code path and configured web rewrite. The new guide worker, migration, scheduler, and knowledge rows are not verified as live from this checkout. For the five-page screen-share deck, see [Architecture PDF](docs/interview/Tailor_AI_Assistant_Architecture.pdf); for the file-by-file explanation, see [Private Walkthrough Notes](docs/interview/Tailor_AI_Private_Walkthrough_Notes.pdf). Editable diagram sources are in [docs/interview](docs/interview/README.md).
 
 Read [SECURITY.md](./SECURITY.md) for Auth, RLS, rate-limit, logging, and rollout requirements. The demo supports email/password accounts without email confirmation and Google OAuth for allowlisted testers. Configure SMTP before enabling email verification, password recovery, or magic-link sign-in. Configure CAPTCHA and Upstash Redis before opening paid API routes.
 

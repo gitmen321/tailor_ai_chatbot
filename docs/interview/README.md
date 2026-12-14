@@ -1,5 +1,7 @@
 # Tailor AI Assistant: live interview diagrams
 
+The screen-share pack is available as the [five-page architecture PDF](Tailor_AI_Assistant_Architecture.pdf) and [private walkthrough notes PDF](Tailor_AI_Private_Walkthrough_Notes.pdf). Its editable print sources are [architecture HTML](Tailor_AI_Assistant_Architecture.html), [notes HTML](Tailor_AI_Private_Walkthrough_Notes.html), and the five `architecture-page-*.svg` diagrams. The overview is embedded in the [project README](../../README.md#architecture-and-security).
+
 **Scope:** Current `main` checkout inspected read-only on 14 December 2026. The working tree was clean at inspection. These diagrams describe repository code and deployment configuration; they do not prove which migration, function, guide rows, or scheduler are live in production. The example user and machine are fictional.
 
 Open the Mermaid sources in this order: [architecture](01-architecture.mmd), [request sequence](02-request-sequence.mmd), [chat data model](03-chat-data-model.mmd), [deployment boundaries](04-deployment-boundaries.mmd). Each source requests a light theme. The main flow uses seven large boxes for screen sharing.
