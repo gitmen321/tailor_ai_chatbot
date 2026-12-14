@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2410" height="1960" viewBox="0 0 2410 1960" role="img" aria-label="One question and the weak-match fallback">
+<title>One question and the weak-match fallback</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#536b88"/></marker></defs>
+<rect x="0" y="0" width="2410" height="1960" fill="#ffffff"/>
+<text x="55" y="66" fill="#172b45" font-family="Arial, sans-serif" font-size="36" font-weight="700">One question and the weak-match fallback</text>
+<rect x="14" y="105" width="232" height="72" rx="17" fill="#e8f2ff" stroke="#3b6ea5" stroke-width="3"/>
+<text x="130.0" y="148" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="21" font-weight="600">User</text>
+<line x1="130" y1="177" x2="130" y2="1870" stroke="#c7d4e0" stroke-width="2" stroke-dasharray="7 8"/>
+<rect x="314" y="105" width="232" height="72" rx="17" fill="#e8f2ff" stroke="#3b6ea5" stroke-width="3"/>
+<text x="430.0" y="148" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="21" font-weight="600">React chat</text>
+<line x1="430" y1="177" x2="430" y2="1870" stroke="#c7d4e0" stroke-width="2" stroke-dasharray="7 8"/>
+<rect x="614" y="105" width="232" height="72" rx="17" fill="#e8f2ff" stroke="#3b6ea5" stroke-width="3"/>
+<text x="730.0" y="148" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="21" font-weight="600">Web rewrite</text>
+<line x1="730" y1="177" x2="730" y2="1870" stroke="#c7d4e0" stroke-width="2" stroke-dasharray="7 8"/>
+<rect x="914" y="105" width="232" height="72" rx="17" fill="#fff4df" stroke="#a46d26" stroke-width="3"/>
+<text x="1030.0" y="148" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="21" font-weight="600">Deno API</text>
+<line x1="1030" y1="177" x2="1030" y2="1870" stroke="#c7d4e0" stroke-width="2" stroke-dasharray="7 8"/>
+<rect x="1214" y="105" width="232" height="72" rx="17" fill="#fff4df" stroke="#a46d26" stroke-width="3"/>
+<text x="1330.0" y="148" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="21" font-weight="600">Supabase Auth</text>
+<line x1="1330" y1="177" x2="1330" y2="1870" stroke="#c7d4e0" stroke-width="2" stroke-dasharray="7 8"/>
+<rect x="1514" y="105" width="232" height="72" rx="17" fill="#fff4df" stroke="#a46d26" stroke-width="3"/>
+<text x="1630.0" y="148" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="21" font-weight="600">Postgres</text>
+<line x1="1630" y1="177" x2="1630" y2="1870" stroke="#c7d4e0" stroke-width="2" stroke-dasharray="7 8"/>
+<rect x="1814" y="105" width="232" height="72" rx="17" fill="#fff4df" stroke="#a46d26" stroke-width="3"/>
+<text x="1930.0" y="148" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="21" font-weight="600">Gemini APIs</text>
+<line x1="1930" y1="177" x2="1930" y2="1870" stroke="#c7d4e0" stroke-width="2" stroke-dasharray="7 8"/>
+<rect x="2144" y="105" width="232" height="72" rx="17" fill="#fff4df" stroke="#a46d26" stroke-width="3"/>
+<text x="2260.0" y="148" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="21" font-weight="600">Web + YouTube</text>
+<line x1="2260" y1="177" x2="2260" y2="1870" stroke="#c7d4e0" stroke-width="2" stroke-dasharray="7 8"/>
+<path d="M130 235 L430 235" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="146" y="225" fill="#56677d" font-family="Arial, sans-serif" font-size="20">1. Ask fictional machine question</text>
+<path d="M430 301 L730 301" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="446" y="291" fill="#56677d" font-family="Arial, sans-serif" font-size="20">2. POST /api/chat + bearer token</text>
+<path d="M730 367 L1030 367" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="746" y="357" fill="#56677d" font-family="Arial, sans-serif" font-size="20">3. Rewrite to Edge Function</text>
+<path d="M1030 433 L1330 433" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1046" y="423" fill="#56677d" font-family="Arial, sans-serif" font-size="20">4. Validate access token</text>
+<path d="M1330 499 L1030 499" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1046" y="489" fill="#56677d" font-family="Arial, sans-serif" font-size="20">5. Account ID</text>
+<path d="M1030 565 L1630 565" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1046" y="555" fill="#56677d" font-family="Arial, sans-serif" font-size="20">6. Get profile and chat; save question</text>
+<path d="M1630 631 L1030 631" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1046" y="621" fill="#56677d" font-family="Arial, sans-serif" font-size="20">7. Profile + recent history</text>
+<path d="M1030 697 L1930 697" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1046" y="687" fill="#56677d" font-family="Arial, sans-serif" font-size="20">8. Classify client-record intent</text>
+<path d="M1930 763 L1030 763" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1046" y="753" fill="#56677d" font-family="Arial, sans-serif" font-size="20">9. No client-record action</text>
+<path d="M1030 829 L1630 829" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1046" y="819" fill="#56677d" font-family="Arial, sans-serif" font-size="20">10. List known guides for profile brand</text>
+<path d="M1630 895 L1030 895" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1046" y="885" fill="#56677d" font-family="Arial, sans-serif" font-size="20">11. No similar guide to confirm</text>
+<path d="M1030 961 L1930 961" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1046" y="951" fill="#56677d" font-family="Arial, sans-serif" font-size="20">12. Embed question: 768 numbers</text>
+<path d="M1930 1027 L1030 1027" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1046" y="1017" fill="#56677d" font-family="Arial, sans-serif" font-size="20">13. Query vector</text>
+<path d="M1030 1093 L1630 1093" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1046" y="1083" fill="#56677d" font-family="Arial, sans-serif" font-size="20">14. Match machine key; top 4</text>
+<path d="M1630 1159 L1030 1159" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1046" y="1149" fill="#56677d" font-family="Arial, sans-serif" font-size="20">15. Chunks + similarity scores</text>
+<rect x="985" y="1193" width="1335" height="64" rx="9" fill="#fff5e8" opacity="0.75"/>
+<path d="M1030 1225 L2260 1225" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1046" y="1215" fill="#56677d" font-family="Arial, sans-serif" font-size="20">16. Weak match: try web + YouTube</text>
+<rect x="985" y="1259" width="1335" height="64" rx="9" fill="#fff5e8" opacity="0.75"/>
+<path d="M2260 1291 L1030 1291" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1046" y="1281" fill="#56677d" font-family="Arial, sans-serif" font-size="20">17. Search results or empty lists</text>
+<path d="M1030 1357 L1930 1357" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1046" y="1347" fill="#56677d" font-family="Arial, sans-serif" font-size="20">18. Generate Malayalam answer</text>
+<path d="M1930 1423 L1030 1423" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1046" y="1413" fill="#56677d" font-family="Arial, sans-serif" font-size="20">19. Answer text</text>
+<path d="M1030 1489 L1630 1489" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1046" y="1479" fill="#56677d" font-family="Arial, sans-serif" font-size="20">20. Try to save assistant message</text>
+<path d="M1630 1555 L1030 1555" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1046" y="1545" fill="#56677d" font-family="Arial, sans-serif" font-size="20">21. Saved or logged save error</text>
+<path d="M1030 1621 L730 1621" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="746" y="1611" fill="#56677d" font-family="Arial, sans-serif" font-size="20">22. Reply JSON + optional videos</text>
+<path d="M730 1687 L430 1687" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="446" y="1677" fill="#56677d" font-family="Arial, sans-serif" font-size="20">23. Reply JSON</text>
+<path d="M430 1753 L130 1753" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="146" y="1743" fill="#56677d" font-family="Arial, sans-serif" font-size="20">24. Render answer or error</text>
+<text x="55" y="1905" fill="#56677d" font-family="Arial, sans-serif" font-size="18">If the top result is at least 0.55, the API includes retrieved chunks and skips weak-match search.</text>
+</svg>

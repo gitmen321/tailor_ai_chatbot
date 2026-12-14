@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1630" height="1150" viewBox="0 0 1630 1150" role="img" aria-label="Chat tables and machine knowledge">
+<title>Chat tables and machine knowledge</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#536b88"/></marker></defs>
+<rect x="0" y="0" width="1630" height="1150" fill="#ffffff"/>
+<text x="55" y="66" fill="#172b45" font-family="Arial, sans-serif" font-size="36" font-weight="700">Chat tables and machine knowledge</text>
+<rect x="55" y="140" width="370" height="111" rx="14" fill="#fff9eb" stroke="#a46d26" stroke-width="3"/>
+<rect x="55" y="140" width="370" height="55" rx="14" fill="#ffe9bd" stroke="#a46d26" stroke-width="3"/>
+<text x="73" y="177" fill="#172b45" font-family="Arial, sans-serif" font-size="26" font-weight="700">auth.users</text>
+<text x="73" y="232" fill="#172b45" font-family="Arial, sans-serif" font-size="20">id  PK</text>
+<rect x="540" y="140" width="440" height="219" rx="14" fill="#fff9eb" stroke="#a46d26" stroke-width="3"/>
+<rect x="540" y="140" width="440" height="55" rx="14" fill="#ffe9bd" stroke="#a46d26" stroke-width="3"/>
+<text x="558" y="177" fill="#172b45" font-family="Arial, sans-serif" font-size="26" font-weight="700">public.users</text>
+<text x="558" y="232" fill="#172b45" font-family="Arial, sans-serif" font-size="20">id  PK</text>
+<text x="558" y="268" fill="#172b45" font-family="Arial, sans-serif" font-size="20">auth_user_id  FK + unique</text>
+<text x="558" y="304" fill="#172b45" font-family="Arial, sans-serif" font-size="20">machine_brand</text>
+<text x="558" y="340" fill="#172b45" font-family="Arial, sans-serif" font-size="20">machine_model</text>
+<rect x="1115" y="140" width="445" height="147" rx="14" fill="#fff9eb" stroke="#a46d26" stroke-width="3"/>
+<rect x="1115" y="140" width="445" height="55" rx="14" fill="#ffe9bd" stroke="#a46d26" stroke-width="3"/>
+<text x="1133" y="177" fill="#172b45" font-family="Arial, sans-serif" font-size="26" font-weight="700">conversations</text>
+<text x="1133" y="232" fill="#172b45" font-family="Arial, sans-serif" font-size="20">id  PK</text>
+<text x="1133" y="268" fill="#172b45" font-family="Arial, sans-serif" font-size="20">user_id  FK + unique</text>
+<rect x="1115" y="505" width="445" height="219" rx="14" fill="#fff9eb" stroke="#a46d26" stroke-width="3"/>
+<rect x="1115" y="505" width="445" height="55" rx="14" fill="#ffe9bd" stroke="#a46d26" stroke-width="3"/>
+<text x="1133" y="542" fill="#172b45" font-family="Arial, sans-serif" font-size="26" font-weight="700">messages</text>
+<text x="1133" y="597" fill="#172b45" font-family="Arial, sans-serif" font-size="20">id  PK</text>
+<text x="1133" y="633" fill="#172b45" font-family="Arial, sans-serif" font-size="20">conversation_id  FK</text>
+<text x="1133" y="669" fill="#172b45" font-family="Arial, sans-serif" font-size="20">role: user | assistant</text>
+<text x="1133" y="705" fill="#172b45" font-family="Arial, sans-serif" font-size="20">content</text>
+<rect x="85" y="585" width="590" height="255" rx="14" fill="#fff9eb" stroke="#a46d26" stroke-width="3"/>
+<rect x="85" y="585" width="590" height="55" rx="14" fill="#ffe9bd" stroke="#a46d26" stroke-width="3"/>
+<text x="103" y="622" fill="#172b45" font-family="Arial, sans-serif" font-size="26" font-weight="700">machine_docs</text>
+<text x="103" y="677" fill="#172b45" font-family="Arial, sans-serif" font-size="20">id  PK</text>
+<text x="103" y="713" fill="#172b45" font-family="Arial, sans-serif" font-size="20">owner_auth_user_id  FK, nullable</text>
+<text x="103" y="749" fill="#172b45" font-family="Arial, sans-serif" font-size="20">machine_key: brand + model</text>
+<text x="103" y="785" fill="#172b45" font-family="Arial, sans-serif" font-size="20">source: manual | learned</text>
+<text x="103" y="821" fill="#172b45" font-family="Arial, sans-serif" font-size="20">content; embedding: vector(768)</text>
+<path d="M425 212 L540 212" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="395" y="94" width="174" height="31" rx="8" fill="#ffffff" opacity="0.96"/>
+<text x="482" y="115" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="19">account profile</text>
+<path d="M980 230 L1115 230" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="974" y="94" width="145" height="31" rx="8" fill="#ffffff" opacity="0.96"/>
+<text x="1047" y="115" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="19">one chat</text>
+<path d="M1337 287 L1337 505" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="1363" y="377" width="154" height="31" rx="8" fill="#ffffff" opacity="0.96"/>
+<text x="1440" y="398" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="19">many messages</text>
+<path d="M205 252 L205 585" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="263" y="399" width="164" height="31" rx="8" fill="#ffffff" opacity="0.96"/>
+<text x="345" y="420" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="19">optional owner</text>
+<text x="55" y="1055" fill="#56677d" font-family="Arial, sans-serif" font-size="18">Shared knowledge rows have no owner. Account-private rows use owner_auth_user_id.</text>
+<text x="55" y="1090" fill="#56677d" font-family="Arial, sans-serif" font-size="18">Chat read policies follow auth.users -&gt; users -&gt; conversations -&gt; messages.</text>
+</svg>

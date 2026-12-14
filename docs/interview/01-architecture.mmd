@@ -1,0 +1,32 @@
+%% Current checkout: chat path. Light theme and large labels for screen sharing.
+%% Machine docs and chat tables are logical parts of the same Postgres database.
+%%{init: {'theme':'base','themeVariables': {'background':'#ffffff','primaryColor':'#eaf3ff','primaryTextColor':'#14253d','primaryBorderColor':'#4d6b91','lineColor':'#4d6b91','fontSize':'20px'},'flowchart': {'htmlLabels': false, 'nodeSpacing': 50, 'rankSpacing': 70}}}%%
+flowchart LR
+    UI[React PWA]
+    HOST[Web host rewrite]
+    API[Deno Edge API]
+    AUTH[Supabase Auth]
+    CHAT[Postgres chat tables]
+    DOCS[Postgres machine docs + pgvector]
+    EXT[Gemini + search providers]
+
+    UI -- "question + bearer token" --> HOST
+    HOST -- "POST /api/chat" --> API
+    API -- "validate token" --> AUTH
+    AUTH -- "account ID" --> API
+    API -- "profile, history, messages" --> CHAT
+    API -- "machine key + query vector" --> DOCS
+    DOCS -- "top 4 knowledge chunks" --> API
+    API -- "embed, answer; optional search" --> EXT
+    EXT -- "vector, results, reply" --> API
+    API -- "reply JSON" --> HOST
+    HOST -- "reply JSON" --> UI
+
+    classDef app fill:#e8f2ff,stroke:#3b6ea5,color:#14253d,stroke-width:2px;
+    classDef edge fill:#eaf8f3,stroke:#2f8065,color:#14253d,stroke-width:2px;
+    classDef data fill:#fff4df,stroke:#a46d26,color:#14253d,stroke-width:2px;
+    classDef provider fill:#f2edff,stroke:#7352a7,color:#14253d,stroke-width:2px;
+    class UI,HOST app;
+    class API edge;
+    class AUTH,CHAT,DOCS data;
+    class EXT provider;

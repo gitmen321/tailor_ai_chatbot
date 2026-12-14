@@ -1,0 +1,35 @@
+%% Tables touched by the chat request and its retrieval. Guide jobs are separate.
+%%{init: {'theme':'base','themeVariables': {'background':'#ffffff','primaryColor':'#eaf3ff','primaryTextColor':'#14253d','primaryBorderColor':'#4d6b91','lineColor':'#4d6b91','fontSize':'18px'}}}%%
+erDiagram
+    AUTH_USERS ||--o| USERS : "owns profile"
+    USERS ||--o| CONVERSATIONS : "has one chat"
+    CONVERSATIONS ||--o{ MESSAGES : "contains"
+    AUTH_USERS ||--o{ MACHINE_DOCS : "may own learned rows"
+
+    AUTH_USERS {
+        uuid id PK
+    }
+    USERS {
+        uuid id PK
+        uuid auth_user_id FK "unique for account profiles"
+        text machine_brand
+        text machine_model
+    }
+    CONVERSATIONS {
+        uuid id PK
+        uuid user_id FK "unique: one per user"
+    }
+    MESSAGES {
+        bigint id PK
+        uuid conversation_id FK
+        text role "user or assistant"
+        text content
+    }
+    MACHINE_DOCS {
+        bigint id PK
+        uuid owner_auth_user_id FK "nullable for shared rows"
+        text machine_key "brand plus model"
+        text source "manual or learned"
+        text content
+        vector embedding "768 dimensions"
+    }

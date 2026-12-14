@@ -1,0 +1,42 @@
+%% Fictional example: a signed-in SampleSew S-100 owner asks a machine question.
+%% The weak-match branch is conditional, not a claim about live database contents.
+%%{init: {'theme':'base','themeVariables': {'background':'#ffffff','primaryColor':'#eaf3ff','primaryTextColor':'#14253d','primaryBorderColor':'#4d6b91','lineColor':'#4d6b91','fontSize':'17px'},'sequence': {'showSequenceNumbers': true, 'actorMargin': 55, 'messageMargin': 35}}}%%
+sequenceDiagram
+    actor User
+    participant UI as React chat
+    participant Host as Web rewrite
+    participant API as Deno Edge API
+    participant Auth as Supabase Auth
+    participant DB as Postgres + pgvector
+    participant AI as Gemini APIs
+    participant Search as Web + YouTube
+
+    User->>UI: Ask fictional machine question
+    UI->>Host: POST /api/chat + bearer token
+    Host->>API: Rewrite request to Edge Function
+    API->>Auth: Validate access token
+    Auth-->>API: Account ID
+    API->>DB: Get profile + conversation; save user message
+    DB-->>API: Profile + recent history
+    API->>AI: Classify possible client-record intent
+    AI-->>API: No client-record action
+    API->>DB: List known guides for profile brand
+    DB-->>API: No similar guide to confirm
+    API->>AI: Embed question to 768-number vector
+    AI-->>API: Query vector
+    API->>DB: Match machine key; top 4 by cosine distance
+    DB-->>API: Knowledge chunks + similarity scores
+    alt Best similarity at least 0.55
+        Note over API,DB: Include retrieved chunks in answer prompt
+    else No chunks or best similarity below 0.55
+        API->>Search: Search web and YouTube, when configured
+        Search-->>API: Results or empty lists
+        Note over API,DB: Omit weak chunks from answer prompt
+    end
+    API->>AI: Generate Malayalam answer with available context
+    AI-->>API: Answer text
+    API->>DB: Try to save assistant message
+    DB-->>API: Saved or logged save error
+    API-->>Host: Reply JSON, optional video cards
+    Host-->>UI: Reply JSON
+    UI-->>User: Render answer or error

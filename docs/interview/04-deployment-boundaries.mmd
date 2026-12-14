@@ -1,0 +1,28 @@
+%% Repository-configured deployment boundaries; actual production rollout unverified.
+%% Worker schedule is described in DEPLOY.md, not proven to be enabled.
+%%{init: {'theme':'base','themeVariables': {'background':'#ffffff','primaryColor':'#14253d','primaryBorderColor':'#4d6b91','lineColor':'#4d6b91','fontSize':'18px'},'flowchart': {'htmlLabels': false, 'nodeSpacing': 45, 'rankSpacing': 60}}}%%
+flowchart LR
+    WEB[Vercel or Netlify PWA]
+    API[Supabase Edge API]
+    DB[Supabase Postgres]
+    STORE[Private guide storage]
+    SCHED[Scheduled worker call - unverified]
+    WORKER[Guide ingestion Edge worker]
+    EXT[Search + Gemini providers]
+
+    WEB -- "/api rewrite" --> API
+    API -- "chat rows + guide jobs" --> DB
+    API -- "chat, embeddings, search" --> EXT
+    SCHED -.->|invoke if configured| WORKER
+    WORKER -- "claim jobs + write vectors" --> DB
+    WORKER -- "read uploaded guides" --> STORE
+    WORKER -- "discover, extract, embed" --> EXT
+
+    classDef host fill:#e8f2ff,stroke:#3b6ea5,color:#14253d,stroke-width:2px;
+    classDef edge fill:#eaf8f3,stroke:#2f8065,color:#14253d,stroke-width:2px;
+    classDef data fill:#fff4df,stroke:#a46d26,color:#14253d,stroke-width:2px;
+    classDef external fill:#f2edff,stroke:#7352a7,color:#14253d,stroke-width:2px;
+    class WEB host;
+    class API,WORKER edge;
+    class DB,STORE data;
+    class SCHED,EXT external;

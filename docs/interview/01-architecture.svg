@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1530" height="900" viewBox="0 0 1530 900" role="img" aria-label="One chat request: current code">
+<title>One chat request: current code</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#536b88"/></marker></defs>
+<rect x="0" y="0" width="1530" height="900" fill="#ffffff"/>
+<text x="55" y="66" fill="#172b45" font-family="Arial, sans-serif" font-size="36" font-weight="700">One chat request: current code</text>
+<rect x="55" y="360" width="220" height="110" rx="17" fill="#e8f2ff" stroke="#3b6ea5" stroke-width="3"/>
+<text x="165.0" y="424" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="25" font-weight="600">React PWA</text>
+<rect x="345" y="360" width="255" height="110" rx="17" fill="#e8f2ff" stroke="#3b6ea5" stroke-width="3"/>
+<text x="472.5" y="408" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="25" font-weight="600">Web host</text>
+<text x="472.5" y="440" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="25" font-weight="600">rewrite</text>
+<rect x="680" y="360" width="265" height="110" rx="17" fill="#eaf8f3" stroke="#2f8065" stroke-width="3"/>
+<text x="812.5" y="408" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="25" font-weight="600">Deno Edge</text>
+<text x="812.5" y="440" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="25" font-weight="600">API</text>
+<rect x="1100" y="125" width="345" height="105" rx="17" fill="#fff4df" stroke="#a46d26" stroke-width="3"/>
+<text x="1272.5" y="186" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="25" font-weight="600">Supabase Auth</text>
+<rect x="1100" y="300" width="345" height="105" rx="17" fill="#fff4df" stroke="#a46d26" stroke-width="3"/>
+<text x="1272.5" y="346" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="25" font-weight="600">Postgres</text>
+<text x="1272.5" y="378" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="25" font-weight="600">chat tables</text>
+<rect x="1100" y="480" width="345" height="105" rx="17" fill="#fff4df" stroke="#a46d26" stroke-width="3"/>
+<text x="1272.5" y="526" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="23" font-weight="600">Postgres machine docs</text>
+<text x="1272.5" y="556" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="23" font-weight="600">+ pgvector</text>
+<rect x="1100" y="660" width="345" height="110" rx="17" fill="#f2edff" stroke="#7352a7" stroke-width="3"/>
+<text x="1272.5" y="708" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="25" font-weight="600">Gemini + search</text>
+<text x="1272.5" y="740" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="25" font-weight="600">providers</text>
+<path d="M275 405 L345 405" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="218" y="324" width="184" height="31" rx="8" fill="#ffffff" opacity="0.96"/>
+<text x="310" y="345" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="19">question + token</text>
+<path d="M600 405 L680 405" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="558" y="324" width="164" height="31" rx="8" fill="#ffffff" opacity="0.96"/>
+<text x="640" y="345" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="19">POST /api/chat</text>
+<path d="M945 390 Q1020 205 1100 177" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="916" y="227" width="204" height="31" rx="8" fill="#ffffff" opacity="0.96"/>
+<text x="1018" y="248" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="19">token / account ID</text>
+<path d="M945 405 L1100 352" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="928" y="350" width="204" height="31" rx="8" fill="#ffffff" opacity="0.96"/>
+<text x="1030" y="371" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="19">profile + messages</text>
+<path d="M945 425 L1100 533" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="923" y="461" width="224" height="31" rx="8" fill="#ffffff" opacity="0.96"/>
+<text x="1035" y="482" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="19">query / top 4 chunks</text>
+<path d="M860 470 Q970 720 1100 716" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="931" y="605" width="164" height="31" rx="8" fill="#ffffff" opacity="0.96"/>
+<text x="1013" y="626" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="19">embed + answer</text>
+<path d="M805 470 L805 520 L475 520 L475 470" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="558" y="534" width="145" height="31" rx="8" fill="#ffffff" opacity="0.96"/>
+<text x="630" y="555" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="19">reply JSON</text>
+<path d="M475 470 L475 590 L165 590 L165 470" fill="none" stroke="#536b88" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="242" y="601" width="145" height="31" rx="8" fill="#ffffff" opacity="0.96"/>
+<text x="315" y="622" text-anchor="middle" fill="#172b45" font-family="Arial, sans-serif" font-size="19">render reply</text>
+<text x="55" y="820" fill="#56677d" font-family="Arial, sans-serif" font-size="18">Chat tables and machine docs are two logical parts of the same Supabase Postgres database.</text>
+</svg>
